@@ -48,7 +48,7 @@ const KEY = 'aicebasicx.entry';
 const OPEN = true; // true: 입장 코드 없이 바로 열림 / false: 입장 코드를 다시 받음
 if (OPEN) sessionStorage.setItem(KEY, 'ok');
 // 캡처 화면이 들어 있는 해설 PDF가 있는 회차: 회차 번호 → 내려받을 때 쓰는 파일 이름
-const PDF = { 13: '편의점_해설지.pdf', 14: '원전_해설지.pdf', 15: '공장에너지_해설지.pdf' };
+const PDF = { 7: '결제이상거래_해설지.pdf', 9: '고객소비금액_해설지.pdf', 10: '제조공정_해설지.pdf', 13: '편의점_해설지.pdf', 14: '원전_해설지.pdf', 15: '공장에너지_해설지.pdf' };
 const $ = id => document.getElementById(id);
 async function sha256(s) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
