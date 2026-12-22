@@ -1,0 +1,51 @@
+{
+  "title": "콘텐츠 서비스 우수 고객 예측 (분류)",
+  "task": "classification",
+  "target": "high_value",
+  "file": "customer_usage.csv",
+  "scenario": "영상 콘텐츠 서비스 회사는 매출 기여도가 큰 우수 고객을 미리 찾아 맞춤 혜택을 주려 한다. 고객 유형·나이·월 소득·가입 기간·누적 구매 건수·장르별(드라마·코미디) 구매 금액·주 이용 기기를 모았다. 데이터 1행은 고객 1명이다.",
+  "mission": "고객의 특성과 이용·구매 기록으로 우수 고객 여부(high_value: 1=우수, 0=일반)를 예측하는 AI 모델을 만든다.",
+  "columns": [
+    {
+      "name": "customer_type",
+      "desc": "고객 유형(개인/기업/공공기관/교육기관)"
+    },
+    {
+      "name": "age",
+      "desc": "나이"
+    },
+    {
+      "name": "monthly_income_10k",
+      "desc": "월 소득(만원)"
+    },
+    {
+      "name": "membership_months",
+      "desc": "가입 기간(개월)"
+    },
+    {
+      "name": "total_purchase_cnt",
+      "desc": "누적 콘텐츠 구매 건수"
+    },
+    {
+      "name": "drama_amount_won",
+      "desc": "드라마 구매 금액(원)"
+    },
+    {
+      "name": "comedy_amount_won",
+      "desc": "코미디 구매 금액(원)"
+    },
+    {
+      "name": "device_type",
+      "desc": "주 이용 기기(Mobile/PC/Tablet)"
+    },
+    {
+      "name": "high_value",
+      "desc": "우수 고객 여부(1=우수, 0=일반) — 타깃"
+    }
+  ],
+  "round": 8,
+  "label": "교재 B · 1회",
+  "group": "교재 실전형 B",
+  "source": "이패스 AICE BASIC 교재 실전 모의고사 1회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작",
+  "rows": 8000
+}

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko" class="exam">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AICE BASIC 실전 모의고사</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="assets/css/exam.css">
+<link rel="stylesheet" href="assets/css/aidu.css">
+<script src="https://cdn.plot.ly/plotly-cartesian-2.35.2.min.js" integrity="sha384-gKF7EaMDoWW1zLWkouldmVWF5jqEKrAswAciW73iNzqlomabVVPO60XkJvL5q/Ie" crossorigin="anonymous" defer></script>
+</head>
+<body>
+<div id="aidu-root" class="aidu-root"></div>
+<aside id="qd" class="qd">
+  <button id="qd-tab" class="qd-tab" type="button" title="문제 펼치기/접기"><span class="arr">◀</span><span class="v">문제</span><span class="cnt" id="qd-cnt">0/14</span></button>
+  <div class="qd-panel">
+    <div class="qd-head">
+      <div class="qd-title"><b>AICE BASIC 모의고사</b><span id="round-t"></span></div>
+      <div class="qd-timer" id="qd-timer"><span>남은 시간</span><b id="timer">60:00</b></div>
+      <button id="submit" class="qd-submit" type="button">답안 제출</button>
+      <button id="qd-close" class="qd-close" type="button" title="접기">›</button>
+    </div>
+    <div id="sheet" class="sheet"></div>
+  </div>
+</aside>
+<div id="qd-dim" class="qd-dim"></div>
+<div id="result" class="result"></div>
+<script type="module" src="assets/js/exam/app.js"></script>
+</body>
+</html>

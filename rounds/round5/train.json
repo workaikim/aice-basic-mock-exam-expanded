@@ -1,0 +1,95 @@
+{
+  "process_ops": [
+    {
+      "type": "impute",
+      "col": "sleep_variability",
+      "strategy": "median"
+    },
+    {
+      "type": "impute",
+      "col": "weekend_sleep_shift",
+      "strategy": "median"
+    },
+    {
+      "type": "impute",
+      "col": "stress_level",
+      "strategy": "most_frequent"
+    }
+  ],
+  "ml": {
+    "out": "label_latent_risk",
+    "dtype": "Categorical",
+    "inputs": [
+      "avg_daily_steps",
+      "screen_time_hour",
+      "late_night_activity_ratio",
+      "sleep_variability_IM",
+      "weekend_sleep_shift_IM",
+      "work_type",
+      "meal_regularity",
+      "stress_level_IM"
+    ],
+    "ratio": 0.7,
+    "cv": "stratifiedkfold",
+    "folds": 10,
+    "imbalance": "없음",
+    "outlier": "포함",
+    "models": [
+      "knn",
+      "dt",
+      "rf"
+    ]
+  },
+  "dl": {
+    "out": "label_latent_risk",
+    "outType": "Category",
+    "inputs": [
+      "avg_daily_steps",
+      "screen_time_hour",
+      "late_night_activity_ratio",
+      "sleep_variability_IM",
+      "weekend_sleep_shift_IM",
+      "work_type",
+      "meal_regularity",
+      "stress_level_IM"
+    ],
+    "outCfg": {
+      "activation": "softmax",
+      "fcLayers": 1,
+      "fcSize": 128,
+      "dropout": 0
+    },
+    "encoders": {
+      "avg_daily_steps": "passthrough",
+      "screen_time_hour": "passthrough",
+      "late_night_activity_ratio": "passthrough",
+      "sleep_variability_IM": "passthrough",
+      "weekend_sleep_shift_IM": "passthrough",
+      "work_type": "sparse",
+      "meal_regularity": "sparse",
+      "stress_level_IM": "sparse"
+    },
+    "epochs": 20,
+    "batch": 256,
+    "earlyStop": 5,
+    "optimizer": "adam",
+    "lr": 0.001
+  },
+  "dl_extra": [
+    {
+      "epochs": 50
+    }
+  ],
+  "sims": [
+    {
+      "avg_daily_steps": 9800,
+      "screen_time_hour": 2.5,
+      "late_night_activity_ratio": 0.06,
+      "sleep_variability_IM": 0.55,
+      "weekend_sleep_shift_IM": 0.3,
+      "work_type": "Office",
+      "meal_regularity": "Regular",
+      "stress_level_IM": "Low"
+    }
+  ]
+}

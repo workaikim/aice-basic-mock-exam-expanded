@@ -1,0 +1,67 @@
+{
+  "title": "편의점 신상 간식 품절 시간 예측 (회귀)",
+  "task": "regression",
+  "target": "sellout_time",
+  "file": "snack_soldout.csv",
+  "scenario": "편의점을 운영하는 C회사는 매주 새로운 간식을 들여온다. 어떤 간식은 하루도 안 되어 동나고, 어떤 간식은 며칠이 지나도 진열대를 지킨다. C회사는 신상 간식이 다 팔릴 때까지 걸리는 시간을 미리 예측해 알맞은 때에 발주하려 한다. 비교가 공평하도록 모든 간식은 30개씩 똑같이 진열했다. 데이터 1행은 한 점포에 신상 간식 한 종류를 진열한 기록이며, 학습용으로 만든 가상 데이터다.",
+  "mission": "신상 간식 진열 기록으로 품절될 때까지 걸리는 시간(sellout_time, 시간)을 예측하는 AI 모델을 만든다.",
+  "columns": [
+    {
+      "name": "stock_id",
+      "desc": "진열번호"
+    },
+    {
+      "name": "shelf_height",
+      "desc": "진열 높이(cm)"
+    },
+    {
+      "name": "expire_days",
+      "desc": "남은 유통기한(일)"
+    },
+    {
+      "name": "school_distance",
+      "desc": "가장 가까운 학교까지의 거리(m)"
+    },
+    {
+      "name": "calorie",
+      "desc": "열량(kcal)"
+    },
+    {
+      "name": "plus_event",
+      "desc": "1+1 행사 여부(있음/없음)"
+    },
+    {
+      "name": "day_temp",
+      "desc": "낮 기온(℃)"
+    },
+    {
+      "name": "review_count",
+      "desc": "리뷰 수(개)"
+    },
+    {
+      "name": "spicy_level",
+      "desc": "맵기(1) 순한맛 / 2) 보통맛 / 3) 매운맛)"
+    },
+    {
+      "name": "entrance",
+      "desc": "입구 진열 여부(진열/미진열)"
+    },
+    {
+      "name": "sns_count",
+      "desc": "진열 전 일주일 동안 SNS에 언급된 횟수(회)"
+    },
+    {
+      "name": "price",
+      "desc": "가격(원)"
+    },
+    {
+      "name": "sellout_time",
+      "desc": "품절될 때까지 걸린 시간(시간) — 타깃"
+    }
+  ],
+  "round": 13,
+  "label": "실전 C · 1회",
+  "group": "실전형 C",
+  "source": "실전 유형(회귀)의 흐름을 따라 자체 제작 · 데이터는 가상",
+  "rows": 20000
+}

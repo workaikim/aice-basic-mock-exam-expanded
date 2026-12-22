@@ -1,0 +1,101 @@
+{
+  "process_ops": [
+    {
+      "type": "impute",
+      "col": "temperature_c",
+      "strategy": "mean"
+    },
+    {
+      "type": "filter",
+      "col": "pressure_kpa",
+      "method": "missing"
+    },
+    {
+      "type": "filter",
+      "col": "temperature_c_IM",
+      "method": "percentile",
+      "lower": 0.01,
+      "upper": 0.99
+    },
+    {
+      "type": "numeric",
+      "col": "runtime_hours",
+      "strategy": "sqrt"
+    }
+  ],
+  "ml": {
+    "out": "failure",
+    "dtype": "Categorical",
+    "inputs": [
+      "machine_type",
+      "shift",
+      "material_grade",
+      "temperature_c_IM",
+      "vibration_mm_s",
+      "pressure_kpa",
+      "runtime_hours_SQRT",
+      "last_maintenance_days",
+      "defect_rate_pct"
+    ],
+    "ratio": 0.7,
+    "cv": "stratifiedkfold",
+    "folds": 10,
+    "imbalance": "RandomUnderSampler",
+    "outlier": "포함",
+    "models": [
+      "knn",
+      "lr",
+      "lightgbm"
+    ]
+  },
+  "dl": {
+    "out": "failure",
+    "outType": "Category",
+    "inputs": [
+      "machine_type",
+      "shift",
+      "material_grade",
+      "temperature_c_IM",
+      "vibration_mm_s",
+      "pressure_kpa",
+      "runtime_hours_SQRT",
+      "last_maintenance_days",
+      "defect_rate_pct"
+    ],
+    "outCfg": {
+      "activation": "sigmoid",
+      "fcLayers": 2,
+      "fcSize": 64,
+      "dropout": 0.2
+    },
+    "encoders": {
+      "machine_type": "sparse",
+      "shift": "sparse",
+      "material_grade": "sparse",
+      "temperature_c_IM": "passthrough",
+      "vibration_mm_s": "passthrough",
+      "pressure_kpa": "passthrough",
+      "runtime_hours_SQRT": "passthrough",
+      "last_maintenance_days": "passthrough",
+      "defect_rate_pct": "passthrough"
+    },
+    "epochs": 30,
+    "batch": 128,
+    "earlyStop": 5,
+    "optimizer": "adam",
+    "lr": 0.001
+  },
+  "sims": [
+    {
+      "machine_type": "D-Weld",
+      "shift": "야간",
+      "material_grade": "G2",
+      "temperature_c_IM": 68.4,
+      "vibration_mm_s": 4.12,
+      "pressure_kpa": 312,
+      "runtime_hours_SQRT": 11.8,
+      "last_maintenance_days": 96,
+      "defect_rate_pct": 2.35
+    }
+  ]
+}

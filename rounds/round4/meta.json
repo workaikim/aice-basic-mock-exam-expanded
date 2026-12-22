@@ -1,0 +1,51 @@
+{
+  "title": "연구소 별관 일일 전력 사용량 예측 (회귀)",
+  "task": "regression",
+  "target": "daily_energy_kwh",
+  "file": "energy_usage.csv",
+  "scenario": "OO연구소는 실험동 별관에 예비 전력 설비를 새로 들이기 위해 필요한 용량을 가늠하려 한다. 하루 단위로 기온·습도·냉방/난방 필요 지수·건물 사용률·설비 가동시간과 요일 구분·계절을 기록했다. 냉방·난방 필요 지수와 건물 사용률은 전력량에 비선형으로 작용하는 것으로 알려져 있다. 데이터 1행은 하루를 뜻한다.",
+  "mission": "하루 기상·사용 기록으로 일일 전력 사용량(daily_energy_kwh, kWh)을 예측하는 AI 모델을 만든다.",
+  "columns": [
+    {
+      "name": "avg_temp",
+      "desc": "일 평균 기온(°C)"
+    },
+    {
+      "name": "avg_humidity",
+      "desc": "일 평균 습도(%)"
+    },
+    {
+      "name": "cooling_degree",
+      "desc": "냉방 필요 지수(기온이 20°C를 넘는 정도)"
+    },
+    {
+      "name": "heating_degree",
+      "desc": "난방 필요 지수(기온이 16°C에 못 미치는 정도)"
+    },
+    {
+      "name": "occupancy_rate",
+      "desc": "건물 사용률(%, 5% 단위로 기록)"
+    },
+    {
+      "name": "equipment_runtime_hour",
+      "desc": "주요 설비 일일 가동시간(시간)"
+    },
+    {
+      "name": "day_type",
+      "desc": "요일 구분(Weekday/Weekend)"
+    },
+    {
+      "name": "season",
+      "desc": "계절(Spring/Summer/Fall/Winter)"
+    },
+    {
+      "name": "daily_energy_kwh",
+      "desc": "일일 전력 사용량(kWh) — 타깃"
+    }
+  ],
+  "round": 4,
+  "label": "교재 A · 2회",
+  "group": "교재 실전형 A · basic-mock",
+  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 2회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작",
+  "rows": 2190
+}

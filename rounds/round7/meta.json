@@ -1,0 +1,59 @@
+{
+  "title": "결제 이상 거래 탐지 (분류)",
+  "task": "classification",
+  "target": "label_fraud",
+  "file": "fraud_detection.csv",
+  "scenario": "한 은행은 온라인·모바일 결제에서 생기는 사기 의심 거래를 사람이 일일이 확인하기 어려워 자동으로 걸러내는 모델을 도입하려 한다. 거래 금액·시각·직전 거래와의 간격·당일 거래 횟수·최근 7일 평균 금액·거주지와의 거리와 결제 수단·가맹점 업종·국가·기기를 모았다. 데이터 1행은 거래 1건이다.",
+  "mission": "거래 기록으로 이상 거래 여부(label_fraud: 1=이상 거래, 0=정상 거래)를 예측하는 AI 모델을 만든다.",
+  "columns": [
+    {
+      "name": "transaction_amount",
+      "desc": "거래 금액(달러)"
+    },
+    {
+      "name": "transaction_hour",
+      "desc": "거래 시각(0~23시)"
+    },
+    {
+      "name": "transaction_interval_min",
+      "desc": "직전 거래와의 간격(분)"
+    },
+    {
+      "name": "daily_transaction_count",
+      "desc": "당일 거래 횟수"
+    },
+    {
+      "name": "avg_transaction_amount_7d",
+      "desc": "최근 7일 평균 거래 금액(달러)"
+    },
+    {
+      "name": "distance_from_home_km",
+      "desc": "거주지와 거래 장소 사이 거리(km)"
+    },
+    {
+      "name": "payment_method",
+      "desc": "결제 수단(Card/Mobile/Online)"
+    },
+    {
+      "name": "merchant_category",
+      "desc": "가맹점 업종(Retail/Food/Digital/Travel)"
+    },
+    {
+      "name": "country",
+      "desc": "거래 국가 구분(Domestic/Overseas)"
+    },
+    {
+      "name": "device_type",
+      "desc": "결제 기기(Mobile/PC/Tablet)"
+    },
+    {
+      "name": "label_fraud",
+      "desc": "이상 거래 여부(1=이상 거래, 0=정상 거래) — 타깃"
+    }
+  ],
+  "round": 7,
+  "label": "교재 A · 5회",
+  "group": "교재 실전형 A · basic-mock",
+  "source": "AICE BASIC 교재(와이즈교육) 실전 모의고사 5회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작",
+  "rows": 5000
+}

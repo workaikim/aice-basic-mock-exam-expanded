@@ -1,0 +1,107 @@
+{
+  "process_ops": [
+    {
+      "type": "impute",
+      "col": "transaction_interval_min",
+      "strategy": "most_frequent"
+    },
+    {
+      "type": "impute",
+      "col": "distance_from_home_km",
+      "strategy": "most_frequent"
+    },
+    {
+      "type": "impute",
+      "col": "device_type",
+      "strategy": "constant",
+      "fill": "PC"
+    }
+  ],
+  "ml": {
+    "out": "label_fraud",
+    "dtype": "Categorical",
+    "inputs": [
+      "transaction_amount",
+      "transaction_hour",
+      "transaction_interval_min_IM",
+      "daily_transaction_count",
+      "avg_transaction_amount_7d",
+      "distance_from_home_km_IM",
+      "payment_method",
+      "merchant_category",
+      "country",
+      "device_type_IM"
+    ],
+    "ratio": 0.7,
+    "cv": "stratifiedkfold",
+    "folds": 10,
+    "imbalance": "없음",
+    "outlier": "포함",
+    "models": [
+      "lr",
+      "dt",
+      "rf"
+    ]
+  },
+  "dl": {
+    "out": "label_fraud",
+    "outType": "Category",
+    "inputs": [
+      "transaction_amount",
+      "transaction_hour",
+      "transaction_interval_min_IM",
+      "daily_transaction_count",
+      "avg_transaction_amount_7d",
+      "distance_from_home_km_IM",
+      "payment_method",
+      "merchant_category",
+      "country",
+      "device_type_IM"
+    ],
+    "outCfg": {
+      "activation": "softmax",
+      "fcLayers": 1,
+      "fcSize": 128,
+      "dropout": 0
+    },
+    "encoders": {
+      "transaction_amount": "passthrough",
+      "transaction_hour": "passthrough",
+      "transaction_interval_min_IM": "passthrough",
+      "daily_transaction_count": "passthrough",
+      "avg_transaction_amount_7d": "passthrough",
+      "distance_from_home_km_IM": "passthrough",
+      "payment_method": "sparse",
+      "merchant_category": "sparse",
+      "country": "sparse",
+      "device_type_IM": "sparse"
+    },
+    "epochs": 20,
+    "batch": 256,
+    "earlyStop": 5,
+    "optimizer": "adam",
+    "lr": 0.001
+  },
+  "dl_extra": [
+    {
+      "outCfg": {
+        "dropout": 0.2
+      },
+      "epochs": 50
+    }
+  ],
+  "sims": [
+    {
+      "transaction_amount": 640,
+      "transaction_hour": 4,
+      "transaction_interval_min_IM": 2,
+      "daily_transaction_count": 9,
+      "avg_transaction_amount_7d": 95,
+      "distance_from_home_km_IM": 260,
+      "payment_method": "Online",
+      "merchant_category": "Digital",
+      "country": "Overseas",
+      "device_type_IM": "Mobile"
+    }
+  ]
+}

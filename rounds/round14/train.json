@@ -1,0 +1,160 @@
+{
+  "process_ops": [
+    {
+      "type": "impute",
+      "col": "part_size",
+      "strategy": "most_frequent"
+    },
+    {
+      "type": "impute",
+      "col": "part_type",
+      "strategy": "most_frequent"
+    },
+    {
+      "type": "impute",
+      "col": "size_accuracy",
+      "strategy": "median"
+    },
+    {
+      "type": "impute",
+      "col": "make_time",
+      "strategy": "median"
+    },
+    {
+      "type": "scale",
+      "col": "design_change",
+      "method": "standard"
+    },
+    {
+      "type": "encode",
+      "col": "part_size_IM",
+      "method": "ordinal"
+    },
+    {
+      "type": "encode",
+      "col": "make_type",
+      "method": "ordinal"
+    },
+    {
+      "type": "encode",
+      "col": "surface_grade",
+      "method": "ordinal"
+    },
+    {
+      "type": "encode",
+      "col": "supply_exp",
+      "method": "ordinal"
+    },
+    {
+      "type": "encode",
+      "col": "part_type_IM",
+      "method": "onehot"
+    }
+  ],
+  "ml": {
+    "out": "inspect_result",
+    "dtype": "Categorical",
+    "inputs": [
+      "size_accuracy_IM",
+      "make_time_IM",
+      "design_change_SS",
+      "part_size_IM_OE",
+      "make_type_OE",
+      "surface_grade_OE",
+      "supply_exp_OE",
+      "part_type_IM_밸브",
+      "part_type_IM_베어링",
+      "part_type_IM_볼트",
+      "part_type_IM_센서",
+      "part_type_IM_펌프"
+    ],
+    "ratio": 0.7,
+    "cv": "stratifiedkfold",
+    "folds": 10,
+    "imbalance": "없음",
+    "outlier": "포함",
+    "models": [
+      "knn",
+      "dt",
+      "lightgbm"
+    ]
+  },
+  "knn": [
+    3,
+    20
+  ],
+  "dl": {
+    "out": "inspect_result",
+    "outType": "Category",
+    "inputs": [
+      "size_accuracy_IM",
+      "make_time_IM",
+      "design_change_SS",
+      "part_size_IM_OE",
+      "make_type_OE",
+      "surface_grade_OE",
+      "supply_exp_OE",
+      "part_type_IM_밸브",
+      "part_type_IM_베어링",
+      "part_type_IM_볼트",
+      "part_type_IM_센서",
+      "part_type_IM_펌프"
+    ],
+    "net": true,
+    "outCfg": {
+      "activation": "softmax",
+      "fcLayers": 2,
+      "fcSize": 128,
+      "dropout": 0.3
+    },
+    "encoders": {
+      "size_accuracy_IM": "passthrough",
+      "make_time_IM": "passthrough",
+      "design_change_SS": "passthrough",
+      "part_size_IM_OE": "passthrough",
+      "make_type_OE": "passthrough",
+      "surface_grade_OE": "passthrough",
+      "supply_exp_OE": "passthrough",
+      "part_type_IM_밸브": "passthrough",
+      "part_type_IM_베어링": "passthrough",
+      "part_type_IM_볼트": "passthrough",
+      "part_type_IM_센서": "passthrough",
+      "part_type_IM_펌프": "passthrough"
+    },
+    "epochs": 15,
+    "batch": 64,
+    "earlyStop": 5,
+    "optimizer": "adam",
+    "lr": 0.001
+  },
+  "sims": [
+    {
+      "size_accuracy_IM": 0.62,
+      "design_change_SS": 0,
+      "make_time_IM": 60,
+      "make_type_OE": 1,
+      "part_size_IM_OE": 1,
+      "part_type_IM_밸브": 1,
+      "part_type_IM_베어링": 0,
+      "part_type_IM_볼트": 0,
+      "part_type_IM_센서": 0,
+      "part_type_IM_펌프": 0,
+      "supply_exp_OE": 0,
+      "surface_grade_OE": 2
+    },
+    {
+      "size_accuracy_IM": 0.95,
+      "design_change_SS": 0,
+      "make_time_IM": 60,
+      "make_type_OE": 1,
+      "part_size_IM_OE": 1,
+      "part_type_IM_밸브": 1,
+      "part_type_IM_베어링": 0,
+      "part_type_IM_볼트": 0,
+      "part_type_IM_센서": 0,
+      "part_type_IM_펌프": 0,
+      "supply_exp_OE": 0,
+      "surface_grade_OE": 2
+    }
+  ]
+}

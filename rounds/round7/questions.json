@@ -1,0 +1,300 @@
+{
+ "round": 7,
+ "questions": [
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "<b>문제 상황</b>에 나온 <b>과제</b>(<code>label_fraud</code> 예측)를 해결하려면 어떤 유형의 머신러닝을 써야 하는가? (타깃 값의 형태는 문제 상황의 컬럼 설명에서 확인)",
+   "answer": 2,
+   "area": "문제 이해",
+   "explain": "타깃이 정해진 범주(예/아니오 등) 중 하나이면 분류, 연속된 숫자이면 회귀다. 군집은 정답 레이블이 없을 때 쓰는 비지도 학습이다.",
+   "choices": [
+    "회귀",
+    "분류",
+    "군집",
+    "시계열 예측"
+   ],
+   "id": "q1"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "<code>fraud_detection.csv</code>에는 거래 1건이 1행으로 기록되어 있다. 이 파일에 담긴 <b>거래 기록은 모두 몇 건</b>인가?",
+   "answer": 5000,
+   "area": "기초정보분석",
+   "explain": "데이터 정보의 num_of_obs(행 수) = 5000. 결측이 있는 <code>transaction_interval_min</code> 카드의 결측 제외 개수(4800)를 보면 틀린다.",
+   "tol": 0,
+   "steps": [
+    "데이터 분석 › 기초정보분석 → 데이터 범위를 전체 행 수로 맞춘다",
+    "데이터 정보 카드의 <b>num_of_obs</b> 확인"
+   ],
+   "id": "q2"
+  },
+  {
+   "points": 5,
+   "type": "text",
+   "text": "고객들이 가장 많이 사용한 결제 수단(<code>payment_method</code>)은 무엇인가? 값 그대로 쓰시오.",
+   "answer": "Card",
+   "area": "기초정보분석",
+   "explain": "최빈값 표: Card 2374건(47.48%), Mobile 1518건(30.36%), Online 1108건(22.16%).",
+   "steps": [
+    "데이터 분석 › <b>기초정보분석</b> → 작업 데이터 <code>fraud_detection.csv</code>",
+    "데이터 범위를 <b>전체 행 수</b>로 맞춘다 (기본 1000행 주의)",
+    "컬럼 <code>payment_method</code> 선택 → [분석하기]",
+    "결과 카드에서 <b>최빈값 1위</b> 확인"
+   ],
+   "id": "q3"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "<code>transaction_interval_min</code> 값들이 평균을 중심으로 얼마나 흩어져 있는지를 나타내는 기술통계량을 구하여 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 85.86,
+   "area": "기초정보분석",
+   "explain": "평균 주변의 흩어진 정도 = 표준편차(sd) ≈ 85.8572. 분산(sd²)이나 IQR을 답하면 오답이다.",
+   "tol": 0.00501,
+   "steps": [
+    "데이터 분석 › <b>기초정보분석</b> → 작업 데이터 <code>fraud_detection.csv</code>",
+    "데이터 범위를 <b>전체 행 수</b>로 맞춘다 (기본 1000행 주의)",
+    "컬럼 <code>transaction_interval_min</code> 선택 → [분석하기]",
+    "결과 카드에서 <b>sd(표준편차)</b> 확인"
+   ],
+   "id": "q4"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "박스차트로 확인할 때, <b>정상 거래(0)</b> 가운데 가장 큰 <code>transaction_amount</code>를 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오. (이상치 점 포함)",
+   "answer": 759.12,
+   "area": "데이터 시각화",
+   "explain": "X=<code>label_fraud</code>, Y=<code>transaction_amount</code> 박스차트의 0 상자 max ≈ 759.12 (upper fence 249.57가 아니라 맨 위 이상치 점). 전체 최댓값 1610.14는 이상 거래(1)에서 나온 값이라 오답이다.",
+   "tol": 0.00501,
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>fraud_detection.csv</code>",
+    "시각화 유형 <b>박스차트</b>, 데이터 범위 = 전체 행 수",
+    "Y 컬럼 <code>transaction_amount</code>, X 컬럼 <code>label_fraud</code> → [분석하기]",
+    "해당 상자에 마우스를 올려 <b>max</b> 값 확인"
+   ],
+   "id": "q5"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "분포차트(X=<code>transaction_hour</code>, Hue=<code>label_fraud</code>)에서 <b>이상 거래(1)</b>가 가장 많이 발생한 시각은?",
+   "answer": 1,
+   "area": "데이터 시각화",
+   "explain": "이상 거래(1) 막대만 보면 6시가 46건으로 가장 높다(15시 41건). 10시는 전체 거래(330건), 14시는 정상 거래(0, 299건)가 가장 많은 시각이라 막대 색을 구분하지 않으면 오답이다.",
+   "choices": [
+    "6시",
+    "10시",
+    "14시",
+    "15시"
+   ],
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>fraud_detection.csv</code>",
+    "시각화 유형 <b>분포차트</b>, 데이터 범위 = 전체 행 수",
+    "X 컬럼 <code>transaction_hour</code>, Hue 컬럼 <code>label_fraud</code> (범례에서 다른 그룹을 끄면 보기 쉽다) → [분석하기]",
+    "막대에 마우스를 올려 구간과 count 확인",
+    "1(이상 거래) 막대 중 가장 높은 막대의 시각을 고른다"
+   ],
+   "id": "q6"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "데이터 가공에서 결측치를 아래처럼 처리하고 저장했다. 가공 데이터의 <code>transaction_interval_min_IM</code>에서 <b>최빈값의 비율(%)</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 11.3,
+   "area": "데이터 가공",
+   "explain": "수치형도 most_frequent로 채울 수 있다. 최빈값 1분이 원래 365건 + 결측 200건 = 565건 → 565/5000×100 ≈ 11.3000%. 수치형 컬럼도 기초정보분석의 최빈값 표에서 비율을 바로 읽을 수 있다.",
+   "tol": 0.00501,
+   "bullets": [
+    "<code>transaction_interval_min</code> → 결측값 대체(basic_imputer) · strategy <b>most_frequent</b> → [보기] → [적용]",
+    "<code>distance_from_home_km</code> → 결측값 대체(basic_imputer) · strategy <b>most_frequent</b> → [보기] → [적용]",
+    "<code>device_type</code> → 결측값 대체(basic_imputer) · strategy <b>constant</b> · fill_value <b>PC</b> → [보기] → [적용]",
+    "가공 후 <b>[가공데이터 저장]</b>까지 수행한다. (원본 파일 <code>fraud_detection.csv</code>)"
+   ],
+   "steps": [
+    "데이터 분석 › <b>데이터 가공</b> → 작업 데이터 <code>fraud_detection.csv</code>",
+    "<code>transaction_interval_min</code> → 결측값 대체(basic_imputer) · strategy <b>most_frequent</b> → [보기] → [적용]",
+    "<code>distance_from_home_km</code> → 결측값 대체(basic_imputer) · strategy <b>most_frequent</b> → [보기] → [적용]",
+    "<code>device_type</code> → 결측값 대체(basic_imputer) · strategy <b>constant</b> · fill_value <b>PC</b> → [보기] → [적용]",
+    "<b>[가공데이터 저장]</b> → <code>fraud_detection_processed.csv</code> 생성",
+    "기초정보분석 → <code>fraud_detection_processed.csv</code> · <code>transaction_interval_min_IM</code> → 최빈값 표의 <b>비율</b>"
+   ],
+   "id": "q7"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "가공 데이터로 박스차트(X=<code>device_type_IM</code>, Y=<code>avg_transaction_amount_7d</code>)를 그렸다. <b>중앙값이 가장 큰</b> 결제 기기는?",
+   "answer": 1,
+   "area": "데이터 시각화",
+   "explain": "기기별 median: Mobile 130.62, PC 104.94, Tablet 98.13. 결측을 'PC'로 채웠기 때문에 원본 device_type과 PC 상자가 조금 다르다.",
+   "choices": [
+    "Mobile",
+    "Tablet",
+    "PC"
+   ],
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>fraud_detection_processed.csv</code>",
+    "시각화 유형 <b>박스차트</b>, 데이터 범위 = 전체 행 수",
+    "Y 컬럼 <code>avg_transaction_amount_7d</code>, X 컬럼 <code>device_type_IM</code> → [분석하기]",
+    "해당 상자에 마우스를 올려 <b>median</b> 값 확인"
+   ],
+   "id": "q8"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "가공 데이터의 분포차트(X=<code>transaction_amount</code>, Hue=<code>country</code>)에서 <b>Overseas</b> 거래의 건수가 가장 많은 구간은?",
+   "answer": 2,
+   "area": "데이터 시각화",
+   "explain": "분포차트 구간 폭은 50. 가장 높은 막대(1위)는 100 이상 150 미만 (209건).",
+   "choices": [
+    "50 이상 100 미만",
+    "100 이상 150 미만",
+    "150 이상 200 미만",
+    "200 이상 250 미만"
+   ],
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>fraud_detection_processed.csv</code>",
+    "시각화 유형 <b>분포차트</b>, 데이터 범위 = 전체 행 수",
+    "X 컬럼 <code>transaction_amount</code>, Hue 컬럼 <code>country</code> (범례에서 다른 그룹을 끄면 보기 쉽다) → [분석하기]",
+    "막대에 마우스를 올려 구간과 count 확인"
+   ],
+   "id": "q9"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "가공 데이터로 박스차트(X=<code>merchant_category</code>, Y=<code>transaction_amount</code>)를 그리되 <b>데이터 범위를 2000</b>으로 설정했다. <b>Food</b> 가맹점의 최대 거래 금액(max)을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 989.44,
+   "area": "데이터 시각화",
+   "explain": "데이터 범위 2000 = 앞에서부터 2000행만 사용. 이때 Food 상자의 max ≈ 989.44. 범위를 전체 행으로 두면 1610.14가 나와 오답이다.",
+   "tol": 0.00501,
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>fraud_detection_processed.csv</code>",
+    "시각화 유형 <b>박스차트</b>, 데이터 범위 슬라이더를 <b>2000</b>으로",
+    "Y 컬럼 <code>transaction_amount</code>, X 컬럼 <code>merchant_category</code> → [분석하기]",
+    "Food 상자의 <b>max</b> 확인"
+   ],
+   "id": "q10"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "아래 조건으로 머신러닝 학습을 했을 때, 다음 세 모델 중 <b>F1 평균</b>이 가장 높은 모델은?",
+   "answer": 1,
+   "area": "머신러닝",
+   "explain": "<code>label_fraud</code>는 0/1 정수라 Numeric으로 자동 지정된다 → <b>Categorical</b>로 바꿔야 분류 모델이 학습된다. F1: Logistic Regression 0.9478, Decision Tree 0.9452, Random Forest 0.9631. 정렬 기본값 Accuracy 열이 아니라 F1 열을 읽는다.",
+   "choices": [
+    "Random Forest",
+    "Logistic Regression",
+    "Decision Tree"
+   ],
+   "bullets": [
+    "작업 데이터: <code>fraud_detection_processed.csv</code>",
+    "Output 컬럼: <code>label_fraud</code> · 데이터 유형 <b>Categorical</b>",
+    "Input 컬럼: <code>transaction_amount</code>, <code>transaction_hour</code>, <code>transaction_interval_min_IM</code>, <code>daily_transaction_count</code>, <code>avg_transaction_amount_7d</code>, <code>distance_from_home_km_IM</code>, <code>payment_method</code>, <code>merchant_category</code>, <code>country</code>, <code>device_type_IM</code> (나머지 컬럼은 제외 컬럼으로 이동)",
+    "학습 데이터 비율 <b>0.7</b> · 교차 검증 유형 <b>stratifiedkfold</b> · 교차 검증 fold 수 <b>10</b>",
+    "타겟 데이터 불균형 처리 <b>없음</b> · 이상치 제외 여부 <b>포함</b>",
+    "ML 모델 선택: <b>Logistic Regression</b>, <b>Decision Tree</b>, <b>Random Forest</b> (이 모델들만 선택) · 그 외 기본값"
+   ],
+   "steps": [
+    "AI 모델 학습 › <b>머신러닝</b> → 작업 데이터 <code>fraud_detection_processed.csv</code>",
+    "Output 컬럼 <code>label_fraud</code>, 결측 원본 컬럼은 제외(→ _IM 사용)",
+    "데이터 유형·교차 검증 설정 확인",
+    "ML 모델 선택에서 <b>문제에 나온 모델만</b> 선택 → [학습 시작]",
+    "결과 표 정렬 기준을 <b>F1</b>로 바꿔 1위 확인"
+   ],
+   "id": "q11"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "아래 조건으로 딥러닝 학습을 하고 <b>[모델 저장]</b>했다. 결과의 <code>accuracy</code> 값을 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
+   "answer": 0.961,
+   "area": "딥러닝",
+   "explain": "accuracy ≈ 0.9610. Output 데이터 유형을 Numerical에서 <b>Category</b>로 바꾸고, Output 컬럼의 활성함수 softmax, 범주형 Input 4개의 인코더를 sparse로 바꾼다.",
+   "tol": 5.01e-05,
+   "bullets": [
+    "작업 데이터: <code>fraud_detection_processed.csv</code>",
+    "Output 컬럼: <code>label_fraud</code> · 데이터 유형 <b>Category</b> · 활성함수 <b>softmax</b> · FC 레이어 수 <b>1</b> · FC 레이어 크기 <b>128</b> · 드롭아웃 <b>0</b>",
+    "Input 컬럼: <code>transaction_amount</code>, <code>transaction_hour</code>, <code>transaction_interval_min_IM</code>, <code>daily_transaction_count</code>, <code>avg_transaction_amount_7d</code>, <code>distance_from_home_km_IM</code>, <code>payment_method</code>, <code>merchant_category</code>, <code>country</code>, <code>device_type_IM</code> (나머지 컬럼은 제외 컬럼으로 이동)",
+    "인코더 선택: <code>payment_method</code>=sparse, <code>merchant_category</code>=sparse, <code>country</code>=sparse, <code>device_type_IM</code>=sparse (그 외 Input 컬럼은 기본값)",
+    "Epochs <b>20</b> · Batch Size <b>256</b> · Early Stop <b>5</b> · Optimizer <b>adam</b> · Learning Rate <b>0.001</b> · 교차 검증 fold 수 <b>1</b>"
+   ],
+   "steps": [
+    "AI 모델 학습 › <b>딥러닝</b> → 작업 데이터 <code>fraud_detection_processed.csv</code>",
+    "Output 컬럼 <code>label_fraud</code>, 결측 원본 컬럼 제외",
+    "Output 컬럼: 데이터 유형 <b>Category</b>, 활성함수 <b>softmax</b>, FC 레이어 수 1, 크기 128, 드롭아웃 0",
+    "범주형 Input 4개의 인코더 <b>sparse</b>",
+    "Epochs 20, Batch Size 256",
+    "[학습 시작] → 로그에서 지표 확인 → <b>[모델 저장]</b>"
+   ],
+   "id": "q12"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "위에서 저장한 딥러닝 모델로 <b>변수 영향도 확인</b>(출력 변수 <code>label_fraud_1</code>)을 했을 때 <b>상위 5개에 들지 않는</b> 변수는?",
+   "answer": 4,
+   "area": "AI 모델 활용",
+   "explain": "영향도 결과 순위: 1. transaction_amount, 2. daily_transaction_count, 3. transaction_interval_min_IM, 4. distance_from_home_km_IM, 5. avg_transaction_amount_7d, 6. country, 7. transaction_hour, 8. merchant_category, 9. payment_method, 10. device_type_IM.",
+   "choices": [
+    "<code>daily_transaction_count</code>",
+    "<code>transaction_interval_min_IM</code>",
+    "<code>transaction_amount</code>",
+    "<code>device_type_IM</code>"
+   ],
+   "steps": [
+    "AI 모델 활용 → 저장한 딥러닝 모델 선택",
+    "활용 선택 <b>변수 영향도 확인</b>",
+    "출력 변수 label_fraud_1 → [분석하기]"
+   ],
+   "id": "q13"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "저장한 딥러닝 모델로 아래 거래를 시뮬레이션했을 때 예측 결과는?",
+   "answer": 1,
+   "area": "AI 모델 활용",
+   "explain": "시뮬레이션 결과 <code>label_fraud_predictions</code> = 1 (probability 0.9991). 새벽·해외·원거리·짧은 거래 간격이 겹친 고위험 거래다. 결측을 채운 컬럼은 _IM 칸에 입력한다.",
+   "choices": [
+    "1 (이상 거래)",
+    "0 (정상 거래)"
+   ],
+   "bullets": [
+    "<code>avg_transaction_amount_7d</code>=95, <code>country</code>=Overseas, <code>daily_transaction_count</code>=9, <code>device_type_IM</code>=Mobile, <code>distance_from_home_km_IM</code>=260, <code>merchant_category</code>=Digital, <code>payment_method</code>=Online, <code>transaction_amount</code>=640, <code>transaction_hour</code>=4, <code>transaction_interval_min_IM</code>=2"
+   ],
+   "steps": [
+    "AI 모델 활용 → 저장한 딥러닝 모델 선택",
+    "활용 선택 <b>시뮬레이션</b>",
+    "제시된 값을 모두 입력 → [시뮬레이션]"
+   ],
+   "id": "q14"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "12번 딥러닝 설정에서 다음 두 가지만 바꿔 다시 학습했다. 결과의 accuracy를 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
+   "answer": 0.972,
+   "area": "딥러닝",
+   "explain": "뉴런을 무작위로 끄는 비율 = 드롭아웃(Output 컬럼 설정), 전체 반복 횟수 = Epochs(학습 설정). 재학습 accuracy ≈ 0.9720 (12번 0.9610). 50에폭을 모두 학습했다.",
+   "tol": 5.01e-05,
+   "bullets": [
+    "학습 중 과적합을 막기 위해 <b>뉴런 일부를 무작위로 꺼 두는 비율</b>을 0.2로 변경",
+    "<b>학습 데이터 전체를 몇 번 반복해서 학습할지</b>를 정하는 값을 50으로 변경",
+    "그 외 설정은 12번과 동일"
+   ],
+   "steps": [
+    "AI 모델 학습 › <b>딥러닝</b> → 작업 데이터 <code>fraud_detection_processed.csv</code>",
+    "Output 컬럼 <code>label_fraud</code>, 결측 원본 컬럼 제외",
+    "12번과 같은 설정에서 드롭아웃 <b>0.2</b>, Epochs <b>50</b>으로만 변경",
+    "[학습 시작] → 로그에서 지표 확인 → <b>[모델 저장]</b>"
+   ],
+   "id": "q15"
+  }
+ ]
+}

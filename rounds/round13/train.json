@@ -1,0 +1,135 @@
+{
+  "process_ops": [
+    {
+      "type": "impute",
+      "col": "plus_event",
+      "strategy": "most_frequent"
+    },
+    {
+      "type": "impute",
+      "col": "spicy_level",
+      "strategy": "most_frequent"
+    },
+    {
+      "type": "impute",
+      "col": "entrance",
+      "strategy": "most_frequent"
+    },
+    {
+      "type": "impute",
+      "col": "school_distance",
+      "strategy": "mean"
+    },
+    {
+      "type": "impute",
+      "col": "sns_count",
+      "strategy": "mean"
+    },
+    {
+      "type": "encode",
+      "col": "plus_event_IM",
+      "method": "ordinal"
+    },
+    {
+      "type": "encode",
+      "col": "spicy_level_IM",
+      "method": "ordinal"
+    },
+    {
+      "type": "encode",
+      "col": "entrance_IM",
+      "method": "ordinal"
+    }
+  ],
+  "ml": {
+    "out": "sellout_time",
+    "dtype": "Numeric",
+    "inputs": [
+      "shelf_height",
+      "expire_days",
+      "calorie",
+      "day_temp",
+      "review_count",
+      "price",
+      "school_distance_IM",
+      "sns_count_IM",
+      "plus_event_IM_OE",
+      "spicy_level_IM_OE",
+      "entrance_IM_OE"
+    ],
+    "ratio": 0.7,
+    "cv": "kfold",
+    "folds": 10,
+    "imbalance": "없음",
+    "outlier": "포함",
+    "models": [
+      "lr",
+      "dt",
+      "lightgbm"
+    ]
+  },
+  "dl": {
+    "out": "sellout_time",
+    "outType": "Numerical",
+    "inputs": [
+      "shelf_height",
+      "expire_days",
+      "calorie",
+      "day_temp",
+      "review_count",
+      "price",
+      "school_distance_IM",
+      "sns_count_IM",
+      "plus_event_IM_OE",
+      "spicy_level_IM_OE",
+      "entrance_IM_OE"
+    ],
+    "net": true,
+    "outCfg": {
+      "activation": "linear",
+      "fcLayers": 5,
+      "fcSize": 32,
+      "dropout": 0.2
+    },
+    "encoders": {
+      "shelf_height": "passthrough",
+      "expire_days": "passthrough",
+      "calorie": "passthrough",
+      "day_temp": "passthrough",
+      "review_count": "passthrough",
+      "price": "passthrough",
+      "school_distance_IM": "passthrough",
+      "sns_count_IM": "passthrough",
+      "plus_event_IM_OE": "passthrough",
+      "spicy_level_IM_OE": "passthrough",
+      "entrance_IM_OE": "passthrough"
+    },
+    "epochs": 10,
+    "batch": 64,
+    "earlyStop": 5,
+    "optimizer": "adam",
+    "lr": 0.001
+  },
+  "dl_extra": [
+    {
+      "outCfg": {
+        "fcLayers": 1
+      }
+    }
+  ],
+  "sims": [
+    {
+      "calorie": 420,
+      "day_temp": 21,
+      "entrance_IM_OE": 1,
+      "expire_days": 90,
+      "plus_event_IM_OE": 1,
+      "price": 1900,
+      "review_count": 25,
+      "school_distance_IM": 150,
+      "shelf_height": 130,
+      "sns_count_IM": 95,
+      "spicy_level_IM_OE": 2
+    }
+  ]
+}

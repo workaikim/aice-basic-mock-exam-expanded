@@ -1,0 +1,111 @@
+{
+  "process_ops": [
+    {
+      "type": "impute",
+      "col": "monthly_income_10k",
+      "strategy": "median"
+    },
+    {
+      "type": "impute",
+      "col": "device_type",
+      "strategy": "most_frequent"
+    },
+    {
+      "type": "filter",
+      "col": "comedy_amount_won",
+      "method": "iqr"
+    },
+    {
+      "type": "encode",
+      "col": "customer_type",
+      "method": "onehot"
+    },
+    {
+      "type": "drop",
+      "col": "customer_type"
+    }
+  ],
+  "ml": {
+    "out": "high_value",
+    "dtype": "Categorical",
+    "inputs": [
+      "age",
+      "monthly_income_10k_IM",
+      "membership_months",
+      "total_purchase_cnt",
+      "drama_amount_won",
+      "comedy_amount_won",
+      "device_type_IM",
+      "customer_type_개인",
+      "customer_type_기업",
+      "customer_type_공공기관",
+      "customer_type_교육기관"
+    ],
+    "ratio": 0.8,
+    "cv": "stratifiedkfold",
+    "folds": 10,
+    "imbalance": "없음",
+    "outlier": "포함",
+    "models": [
+      "lr",
+      "dt",
+      "rf"
+    ]
+  },
+  "dl": {
+    "out": "high_value",
+    "outType": "Category",
+    "inputs": [
+      "age",
+      "monthly_income_10k_IM",
+      "membership_months",
+      "total_purchase_cnt",
+      "drama_amount_won",
+      "comedy_amount_won",
+      "device_type_IM",
+      "customer_type_개인",
+      "customer_type_기업",
+      "customer_type_공공기관",
+      "customer_type_교육기관"
+    ],
+    "outCfg": {
+      "activation": "sigmoid",
+      "fcLayers": 1,
+      "fcSize": 128,
+      "dropout": 0
+    },
+    "encoders": {
+      "age": "passthrough",
+      "monthly_income_10k_IM": "passthrough",
+      "membership_months": "passthrough",
+      "total_purchase_cnt": "passthrough",
+      "drama_amount_won": "passthrough",
+      "comedy_amount_won": "passthrough",
+      "device_type_IM": "sparse",
+      "customer_type_개인": "passthrough",
+      "customer_type_기업": "passthrough",
+      "customer_type_공공기관": "passthrough",
+      "customer_type_교육기관": "passthrough"
+    },
+    "epochs": 20,
+    "batch": 64,
+    "earlyStop": 5,
+    "optimizer": "adam",
+    "lr": 0.001
+  },
+  "sims": [
+    {
+      "age": 29,
+      "monthly_income_10k_IM": 288.5,
+      "membership_months": 6,
+      "total_purchase_cnt": 2,
+      "drama_amount_won": 64000,
+      "comedy_amount_won": 41000,
+      "device_type_IM": "Mobile",
+      "customer_type_개인": 1,
+      "customer_type_기업": 0,
+      "customer_type_공공기관": 0,
+      "customer_type_교육기관": 0
+    }
+  ]
+}

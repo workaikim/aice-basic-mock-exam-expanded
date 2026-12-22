@@ -1,0 +1,291 @@
+{
+ "round": 3,
+ "questions": [
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "<b>문제 상황</b>에 나온 <b>과제</b>(<code>burnout_risk</code> 예측)를 해결하려면 어떤 유형의 머신러닝을 써야 하는가? (타깃 값의 형태는 문제 상황의 컬럼 설명에서 확인)",
+   "answer": 2,
+   "area": "문제 이해",
+   "explain": "타깃이 정해진 범주(예/아니오 등) 중 하나이면 분류, 연속된 숫자이면 회귀다. 군집은 정답 레이블이 없을 때 쓰는 비지도 학습이다.",
+   "choices": [
+    "회귀",
+    "분류",
+    "군집",
+    "시계열 예측"
+   ],
+   "id": "q1"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "다음 중 <b>범주형 변수가 아닌</b> 것은?",
+   "answer": 2,
+   "area": "데이터 이해",
+   "explain": "stress_level은 이름에 level이 붙었지만 0~10의 숫자 점수라 수치형(float64)이다. 기초정보분석에서 숫자형 통계(평균·표준편차)가 나오는지로 확인할 수 있다.",
+   "choices": [
+    "<code>education_level</code>",
+    "<code>stress_level</code>",
+    "<code>city_type</code>",
+    "<code>diet_type</code>"
+   ],
+   "id": "q2"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "<code>work_life_wellbeing.csv</code>에서 타깃(<code>burnout_risk</code>)을 제외한 <b>입력 변수</b>는 모두 몇 개인가?",
+   "answer": 13,
+   "area": "기초정보분석",
+   "explain": "기초정보분석의 num_of_var는 14(타깃 포함). 입력 변수는 14−1 = 13개.",
+   "tol": 0,
+   "steps": [
+    "데이터 분석 › 기초정보분석 → 데이터 정보 카드의 <b>num_of_var</b> 확인",
+    "타깃 1개를 뺀다"
+   ],
+   "id": "q3"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "전체 데이터 기준 <code>work_hours_per_week</code>의 <b>평균(mean)</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 41.02,
+   "area": "기초정보분석",
+   "explain": "mean ≈ 41.0175.",
+   "tol": 0.00501,
+   "steps": [
+    "데이터 분석 › <b>기초정보분석</b> → 작업 데이터 <code>work_life_wellbeing.csv</code>",
+    "데이터 범위를 <b>전체 행 수</b>로 맞춘다 (기본 1000행 주의)",
+    "컬럼 <code>work_hours_per_week</code> 선택 → [분석하기]",
+    "결과 카드에서 <b>mean</b> 확인"
+   ],
+   "id": "q4"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)을 그렸을 때, <b>아래 보기 중에서</b> <code>stress_level</code>과 <b>양(+)의 상관계수가 가장 큰</b> 변수는?",
+   "answer": 1,
+   "area": "데이터 시각화",
+   "explain": "상관계수: sleep_hours_per_night -0.534, exercise_hours_per_week -0.168, daily_screen_time +0.593, health_score -0.374. 절댓값이 가장 큰 음수를 고르면 오답이다. 히트맵에는 타깃 burnout_risk(0/1 숫자)도 함께 나오며 stress_level과 +0.607로 더 크지만, 보기에 없는 타깃이므로 보기 중에서 고른다.",
+   "choices": [
+    "<code>daily_screen_time</code>",
+    "<code>sleep_hours_per_night</code>",
+    "<code>exercise_hours_per_week</code>",
+    "<code>health_score</code>"
+   ],
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>work_life_wellbeing.csv</code>",
+    "시각화 유형 <b>히트맵</b>, 데이터 범위 = 전체 행 수, 컬럼 전체 선택 → [분석하기]",
+    "타깃 행(또는 열)의 숫자를 비교 — 부호(+/−)까지 확인"
+   ],
+   "id": "q5"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "박스차트에서 X 컬럼을 <code>city_type</code>, Y 컬럼을 <code>wellbeing_index</code>로 놓았을 때 <b>urban</b>의 중앙값(median)을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 3.78,
+   "area": "데이터 시각화",
+   "explain": "urban 상자의 median ≈ 3.7800.",
+   "tol": 0.00501,
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>work_life_wellbeing.csv</code>",
+    "시각화 유형 <b>박스차트</b>, 데이터 범위 = 전체 행 수",
+    "Y 컬럼 <code>wellbeing_index</code>, X 컬럼 <code>city_type</code> → [분석하기]",
+    "해당 상자에 마우스를 올려 <b>median</b> 값 확인"
+   ],
+   "id": "q6"
+  },
+  {
+   "points": 5,
+   "type": "text",
+   "text": "박스차트(X=<code>diet_type</code>, Y=<code>exercise_hours_per_week</code>)에서 운동시간의 <b>중앙값이 가장 큰</b> 식습관 유형을 쓰시오. (결측값은 무시)",
+   "answer": "high_protein",
+   "area": "데이터 시각화",
+   "explain": "그룹별 median: balanced 2.60, fast_food 1.40, high_protein 4.30, vegetarian 3.15.",
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>work_life_wellbeing.csv</code>",
+    "시각화 유형 <b>박스차트</b>, 데이터 범위 = 전체 행 수",
+    "Y 컬럼 <code>exercise_hours_per_week</code>, X 컬럼 <code>diet_type</code> → [분석하기]",
+    "해당 상자에 마우스를 올려 <b>median</b> 값 확인"
+   ],
+   "id": "q7"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "데이터 가공에서 결측치를 아래처럼 처리하고 저장했다. 가공 데이터의 <code>diet_type_IM</code> <b>최빈값 비율(%)</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 31.27,
+   "area": "데이터 가공",
+   "explain": "most_frequent로 결측을 채우면 최빈값(balanced)이 결측 개수만큼 늘어난다. 938/3000×100 ≈ 31.2667%. 원본 diet_type의 비율과 다르다.",
+   "tol": 0.00501,
+   "bullets": [
+    "<code>income</code> → 결측값 대체(basic_imputer) · strategy <b>mean</b> → [보기] → [적용]",
+    "<code>stress_level</code> → 결측값 대체(basic_imputer) · strategy <b>mean</b> → [보기] → [적용]",
+    "<code>diet_type</code> → 결측값 대체(basic_imputer) · strategy <b>most_frequent</b> → [보기] → [적용]",
+    "가공 후 <b>[가공데이터 저장]</b>까지 수행한다. (원본 파일 <code>work_life_wellbeing.csv</code>)"
+   ],
+   "steps": [
+    "데이터 분석 › <b>데이터 가공</b> → 작업 데이터 <code>work_life_wellbeing.csv</code>",
+    "<code>income</code> → 결측값 대체(basic_imputer) · strategy <b>mean</b> → [보기] → [적용]",
+    "<code>stress_level</code> → 결측값 대체(basic_imputer) · strategy <b>mean</b> → [보기] → [적용]",
+    "<code>diet_type</code> → 결측값 대체(basic_imputer) · strategy <b>most_frequent</b> → [보기] → [적용]",
+    "<b>[가공데이터 저장]</b> → <code>work_life_wellbeing_processed.csv</code> 생성",
+    "기초정보분석 → <code>work_life_wellbeing_processed.csv</code> · <code>diet_type_IM</code> → 최빈값 표의 <b>비율</b>"
+   ],
+   "id": "q8"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "가공 데이터(<code>work_life_wellbeing_processed.csv</code>)로 박스차트(X=<code>diet_type_IM</code>, Y=<code>wellbeing_index</code>)를 그렸을 때 <b>balanced</b>의 Q3를 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 5.23,
+   "area": "데이터 시각화",
+   "explain": "balanced 상자의 q3 ≈ 5.2300. 원본 diet_type으로 그리면 값이 달라진다.",
+   "tol": 0.00501,
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>work_life_wellbeing_processed.csv</code>",
+    "시각화 유형 <b>박스차트</b>, 데이터 범위 = 전체 행 수",
+    "Y 컬럼 <code>wellbeing_index</code>, X 컬럼 <code>diet_type_IM</code> → [분석하기]",
+    "해당 상자에 마우스를 올려 <b>q3</b> 값 확인"
+   ],
+   "id": "q9"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "가공 데이터의 분포차트에서 <code>income_IM</code>의 <b>건수가 가장 많은 구간</b>은?",
+   "answer": 2,
+   "area": "데이터 시각화",
+   "explain": "분포차트 구간 폭은 2500. 가장 높은 막대(1위)는 65000 이상 67500 미만 (349건).",
+   "choices": [
+    "62500 이상 65000 미만",
+    "65000 이상 67500 미만",
+    "67500 이상 70000 미만",
+    "70000 이상 72500 미만"
+   ],
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>work_life_wellbeing_processed.csv</code>",
+    "시각화 유형 <b>분포차트</b>, 데이터 범위 = 전체 행 수",
+    "X 컬럼 <code>income_IM</code> → [분석하기]",
+    "막대에 마우스를 올려 구간과 count 확인"
+   ],
+   "id": "q10"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "가공 데이터로 박스차트(X=<code>age</code>, Y=<code>productivity_score</code>)를 그렸다. 나이가 <b>43세</b>인 직원들의 업무 생산성 점수의 <b>IQR(Q3 − Q1)</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 2.0,
+   "area": "데이터 시각화",
+   "explain": "X축 age=43 상자(74명)의 q1 = 5.30, q3 = 7.30 → IQR = 2.00. IQR은 상자의 길이라 화면에 직접 나오지 않으므로 q3에서 q1을 뺀다. 수염 끝(upper fence 10.00 · lower fence 3.60)을 빼면 오답이다.",
+   "tol": 0.00501,
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>work_life_wellbeing_processed.csv</code>",
+    "시각화 유형 <b>박스차트</b>, 데이터 범위 = 전체 행 수",
+    "Y 컬럼 <code>productivity_score</code>, X 컬럼 <code>age</code> → [분석하기]",
+    "해당 상자에 마우스를 올려 <b>q1, q3</b> 값 확인",
+    "X축에서 43 위치의 상자에 마우스를 올려 q1·q3 확인",
+    "Q3 − Q1 계산"
+   ],
+   "id": "q11"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "아래 조건으로 머신러닝 학습을 했을 때, 다음 세 모델 중 <b>Accuracy 평균</b>이 가장 높은 모델은?",
+   "answer": 2,
+   "area": "머신러닝",
+   "explain": "<code>burnout_risk</code>는 0/1 정수라 Numeric으로 자동 지정된다 → Categorical로 바꿔야 분류 모델이 학습된다. Logistic Regression 0.8514, Random Forest 0.8495, Light Gradient Boosting Machine 0.8281.",
+   "choices": [
+    "Random Forest",
+    "Logistic Regression",
+    "Light Gradient Boosting Machine"
+   ],
+   "bullets": [
+    "작업 데이터: <code>work_life_wellbeing_processed.csv</code>",
+    "Output 컬럼: <code>burnout_risk</code> · 데이터 유형 <b>Categorical</b>",
+    "Input 컬럼: <code>age</code>, <code>income_IM</code>, <code>work_hours_per_week</code>, <code>exercise_hours_per_week</code>, <code>sleep_hours_per_night</code>, <code>stress_level_IM</code>, <code>daily_screen_time</code>, <code>city_type</code>, <code>diet_type_IM</code>, <code>education_level</code>, <code>health_score</code>, <code>productivity_score</code>, <code>wellbeing_index</code> (나머지 컬럼은 제외 컬럼으로 이동)",
+    "학습 데이터 비율 <b>0.7</b> · 교차 검증 유형 <b>stratifiedkfold</b> · 교차 검증 fold 수 <b>2</b>",
+    "타겟 데이터 불균형 처리 <b>없음</b> · 이상치 제외 여부 <b>포함</b>",
+    "ML 모델 선택: <b>Logistic Regression</b>, <b>Random Forest</b>, <b>Light Gradient Boosting Machine</b> (이 모델들만 선택) · 그 외 기본값"
+   ],
+   "steps": [
+    "AI 모델 학습 › <b>머신러닝</b> → 작업 데이터 <code>work_life_wellbeing_processed.csv</code>",
+    "Output 컬럼 <code>burnout_risk</code>, 결측 원본 컬럼은 제외(→ _IM 사용)",
+    "데이터 유형·교차 검증 설정 확인",
+    "ML 모델 선택에서 <b>문제에 나온 모델만</b> 선택 → [학습 시작]",
+    "결과 표 정렬 기준을 <b>Accuracy</b>로 바꿔 1위 확인",
+    "교차 검증 fold 수를 <b>2</b>로 바꾸는 것을 잊지 말 것"
+   ],
+   "id": "q12"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "아래 조건으로 딥러닝 학습을 하고 <b>[모델 저장]</b>했다. 결과의 <code>accuracy</code> 값을 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
+   "answer": 0.8483,
+   "area": "딥러닝",
+   "explain": "accuracy ≈ 0.8483. Output 데이터 유형을 Category로 바꾸고, 범주형 입력의 인코더를 sparse로 바꾼다.",
+   "tol": 5.01e-05,
+   "bullets": [
+    "작업 데이터: <code>work_life_wellbeing_processed.csv</code>",
+    "Output 컬럼: <code>burnout_risk</code> · 데이터 유형 <b>Category</b> · 활성함수 <b>softmax</b> · FC 레이어 수 <b>1</b> · FC 레이어 크기 <b>128</b> · 드롭아웃 <b>0.2</b>",
+    "Input 컬럼: <code>age</code>, <code>income_IM</code>, <code>work_hours_per_week</code>, <code>exercise_hours_per_week</code>, <code>sleep_hours_per_night</code>, <code>stress_level_IM</code>, <code>daily_screen_time</code>, <code>city_type</code>, <code>diet_type_IM</code>, <code>education_level</code>, <code>health_score</code>, <code>productivity_score</code>, <code>wellbeing_index</code> (나머지 컬럼은 제외 컬럼으로 이동)",
+    "인코더 선택: <code>city_type</code>=sparse, <code>diet_type_IM</code>=sparse, <code>education_level</code>=sparse (그 외 Input 컬럼은 기본값)",
+    "Epochs <b>20</b> · Batch Size <b>256</b> · Early Stop <b>5</b> · Optimizer <b>adam</b> · Learning Rate <b>0.001</b> · 교차 검증 fold 수 <b>1</b>"
+   ],
+   "steps": [
+    "AI 모델 학습 › <b>딥러닝</b> → 작업 데이터 <code>work_life_wellbeing_processed.csv</code>",
+    "Output 컬럼 <code>burnout_risk</code>, 결측 원본 컬럼 제외",
+    "Output 데이터 유형 <b>Category</b>, 활성함수 softmax, FC 레이어 수 1, 크기 128, 드롭아웃 0.2",
+    "범주형 Input 3개의 인코더 <b>sparse</b>",
+    "Epochs 20, Batch Size 256",
+    "[학습 시작] → 로그에서 지표 확인 → <b>[모델 저장]</b>"
+   ],
+   "id": "q13"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "위에서 저장한 딥러닝 모델로 <b>변수 영향도 확인</b>(출력 변수 <code>burnout_risk_1</code>)을 했을 때 <b>상위 5개에 들지 않는</b> 변수는?",
+   "answer": 3,
+   "area": "AI 모델 활용",
+   "explain": "영향도 결과 상위 5: stress_level_IM, wellbeing_index, sleep_hours_per_night, work_hours_per_week, daily_screen_time.",
+   "choices": [
+    "<code>stress_level_IM</code>",
+    "<code>sleep_hours_per_night</code>",
+    "<code>exercise_hours_per_week</code>",
+    "<code>wellbeing_index</code>"
+   ],
+   "steps": [
+    "AI 모델 활용 → 저장한 딥러닝 모델 선택",
+    "활용 선택 <b>변수 영향도 확인</b>",
+    "출력 변수 burnout_risk_1 → [분석하기]"
+   ],
+   "id": "q14"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "저장한 딥러닝 모델로 아래 직원의 번아웃 위험을 시뮬레이션했을 때 결과는?",
+   "answer": 1,
+   "area": "AI 모델 활용",
+   "explain": "시뮬레이션 결과 <code>burnout_risk_predictions</code> = 1. 입력 칸 이름이 _IM으로 바뀐 컬럼에 값을 넣는다.",
+   "choices": [
+    "위험 있음 (1)",
+    "위험 없음 (0)"
+   ],
+   "bullets": [
+    "<code>age</code>=35, <code>city_type</code>=urban, <code>daily_screen_time</code>=8.5, <code>diet_type_IM</code>=fast_food, <code>education_level</code>=bachelor, <code>exercise_hours_per_week</code>=0.5, <code>health_score</code>=3.6, <code>income_IM</code>=72000, <code>productivity_score</code>=4.2, <code>sleep_hours_per_night</code>=4.8, <code>stress_level_IM</code>=9, <code>wellbeing_index</code>=2.4, <code>work_hours_per_week</code>=56"
+   ],
+   "steps": [
+    "AI 모델 활용 → 저장한 딥러닝 모델 선택",
+    "활용 선택 <b>시뮬레이션</b>",
+    "제시된 값을 모두 입력 → [시뮬레이션]"
+   ],
+   "id": "q15"
+  }
+ ]
+}

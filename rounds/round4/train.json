@@ -1,0 +1,95 @@
+{
+  "process_ops": [
+    {
+      "type": "impute",
+      "col": "avg_humidity",
+      "strategy": "mean"
+    },
+    {
+      "type": "impute",
+      "col": "equipment_runtime_hour",
+      "strategy": "mean"
+    },
+    {
+      "type": "impute",
+      "col": "day_type",
+      "strategy": "most_frequent"
+    }
+  ],
+  "ml": {
+    "out": "daily_energy_kwh",
+    "dtype": "Numeric",
+    "inputs": [
+      "avg_temp",
+      "avg_humidity_IM",
+      "cooling_degree",
+      "heating_degree",
+      "occupancy_rate",
+      "equipment_runtime_hour_IM",
+      "day_type_IM",
+      "season"
+    ],
+    "ratio": 0.7,
+    "cv": "kfold",
+    "folds": 10,
+    "imbalance": "없음",
+    "outlier": "포함",
+    "models": [
+      "knn",
+      "dt",
+      "rf"
+    ]
+  },
+  "dl": {
+    "out": "daily_energy_kwh",
+    "outType": "Numerical",
+    "inputs": [
+      "avg_temp",
+      "avg_humidity_IM",
+      "cooling_degree",
+      "heating_degree",
+      "occupancy_rate",
+      "equipment_runtime_hour_IM",
+      "day_type_IM",
+      "season"
+    ],
+    "outCfg": {
+      "activation": "relu",
+      "fcLayers": 1,
+      "fcSize": 64,
+      "dropout": 0
+    },
+    "encoders": {
+      "avg_temp": "passthrough",
+      "avg_humidity_IM": "passthrough",
+      "cooling_degree": "passthrough",
+      "heating_degree": "passthrough",
+      "occupancy_rate": "passthrough",
+      "equipment_runtime_hour_IM": "passthrough",
+      "day_type_IM": "sparse",
+      "season": "sparse"
+    },
+    "epochs": 50,
+    "batch": 128,
+    "earlyStop": 5,
+    "optimizer": "adam",
+    "lr": 0.001
+  },
+  "dl_extra": [
+    {
+      "batch": 64
+    }
+  ],
+  "sims": [
+    {
+      "avg_temp": 31.5,
+      "avg_humidity_IM": 74,
+      "cooling_degree": 11.5,
+      "heating_degree": 0,
+      "occupancy_rate": 90,
+      "equipment_runtime_hour_IM": 16,
+      "day_type_IM": "Weekday",
+      "season": "Summer"
+    }
+  ]
+}

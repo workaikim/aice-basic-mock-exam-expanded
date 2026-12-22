@@ -1,0 +1,293 @@
+{
+ "round": 6,
+ "questions": [
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "<b>문제 상황</b>에 나온 <b>과제</b>(<code>energy_kwh</code> 예측)를 해결하려면 어떤 유형의 머신러닝을 써야 하는가? (타깃 값의 형태는 문제 상황의 컬럼 설명에서 확인)",
+   "answer": 1,
+   "area": "문제 이해",
+   "explain": "타깃이 정해진 범주(예/아니오 등) 중 하나이면 분류, 연속된 숫자이면 회귀다. 군집은 정답 레이블이 없을 때 쓰는 비지도 학습이다.",
+   "choices": [
+    "회귀",
+    "분류",
+    "군집",
+    "시계열 예측"
+   ],
+   "id": "q1"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "이 분석에서 모델이 예측해야 하는 <b>타깃 변수</b>는?",
+   "answer": 3,
+   "area": "데이터 이해",
+   "explain": "시나리오의 목표는 시간대 블록별 에너지 사용량이므로 <code>energy_kwh</code>가 타깃이다.",
+   "choices": [
+    "<code>light_intensity</code>",
+    "<code>operation_mode</code>",
+    "<code>energy_kwh</code>",
+    "<code>irrigation_liter</code>"
+   ],
+   "id": "q2"
+  },
+  {
+   "points": 5,
+   "type": "text",
+   "text": "범주형 변수 4개(crop_type, growth_stage, operation_mode, time_block) 중 <b>최빈값 비율이 가장 큰 변수의 이름</b>을 쓰시오.",
+   "answer": "time_block",
+   "area": "기초정보분석",
+   "explain": "범주형 통계의 최빈값 비율: crop_type Leafy 40.15%, growth_stage Mid 40.23%, operation_mode Manual 38.85%, time_block Day 56.47%. 값이 2개(Day/Night)뿐인 time_block의 비율이 가장 크다. 최빈값(Day)이 아니라 <b>변수 이름</b>을 답한다.",
+   "steps": [
+    "데이터 분석 › 기초정보분석 → 범주형 컬럼 4개 선택 → [분석하기]",
+    "각 컬럼의 최빈값 표에서 1위 <b>비율</b> 비교"
+   ],
+   "id": "q3"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "<code>smartfarm_energy.csv</code>에서 타깃(<code>energy_kwh</code>)을 제외한 <b>입력 변수</b>는 모두 몇 개인가?",
+   "answer": 11,
+   "area": "데이터 이해",
+   "explain": "데이터 정보의 컬럼 수 12개 − 타깃 1 = 11개. 타깃까지 세면 12로 틀린다.",
+   "tol": 0,
+   "steps": [
+    "데이터 분석 › 기초정보분석 → 데이터 정보 카드의 컬럼 수 확인",
+    "타깃 1개를 뺀다"
+   ],
+   "id": "q4"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "히트맵(전체 데이터, 수치형 컬럼 전체)을 그렸을 때, <b>아래 보기 중에서</b> <code>energy_kwh</code>와 <b>양(+)의 상관관계가 가장 강한</b> 변수는?",
+   "answer": 3,
+   "area": "데이터 시각화",
+   "explain": "energy_kwh와의 상관계수: irrigation_liter +0.556, ventilation_rate -0.221, light_intensity +0.309. operation_mode는 범주형이라 히트맵에 나오지 않는다(보기의 함정).",
+   "choices": [
+    "<code>ventilation_rate</code>",
+    "<code>light_intensity</code>",
+    "<code>irrigation_liter</code>",
+    "<code>operation_mode</code>"
+   ],
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>smartfarm_energy.csv</code>",
+    "시각화 유형 <b>히트맵</b>, 데이터 범위 = 전체 행 수, 컬럼 전체 선택 → [분석하기]",
+    "타깃 행(또는 열)의 숫자를 비교 — 부호(+/−)까지 확인"
+   ],
+   "id": "q5"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "분포차트(X=<code>inside_humidity</code>, Hue=<code>crop_type</code>)에서 <b>Fruit</b> 그룹의 가장 높은 막대는 몇 건인가?",
+   "answer": 189,
+   "area": "데이터 시각화",
+   "explain": "구간 폭 2 — 62 이상 64 미만 막대 높이 = 189.",
+   "tol": 0,
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>smartfarm_energy.csv</code>",
+    "시각화 유형 <b>분포차트</b>, 데이터 범위 = 전체 행 수",
+    "X 컬럼 <code>inside_humidity</code>, Hue 컬럼 <code>crop_type</code> (범례에서 다른 그룹을 끄면 보기 쉽다) → [분석하기]",
+    "막대에 마우스를 올려 구간과 count 확인",
+    "Fruit 막대 중 가장 높은 막대의 count를 읽는다"
+   ],
+   "id": "q6"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "분포차트에서 <code>light_intensity</code>를 <code>time_block</code>으로 나누어 볼 때, <b>Night</b>에서 건수가 가장 많은 구간은?",
+   "answer": 2,
+   "area": "데이터 시각화",
+   "explain": "분포차트 구간 폭은 20. 가장 높은 막대(1위)는 280 이상 300 미만 (372건).",
+   "choices": [
+    "260 이상 280 미만",
+    "280 이상 300 미만",
+    "300 이상 320 미만",
+    "320 이상 340 미만"
+   ],
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>smartfarm_energy.csv</code>",
+    "시각화 유형 <b>분포차트</b>, 데이터 범위 = 전체 행 수",
+    "X 컬럼 <code>light_intensity</code>, Hue 컬럼 <code>time_block</code> (범례에서 다른 그룹을 끄면 보기 쉽다) → [분석하기]",
+    "막대에 마우스를 올려 구간과 count 확인"
+   ],
+   "id": "q7"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "박스차트(X=<code>growth_stage</code>, Y=<code>co2_ppm</code>)에서 CO2 농도의 <b>중앙값이 가장 큰</b> 생육 단계는? (결측값은 무시)",
+   "answer": 2,
+   "area": "데이터 시각화",
+   "explain": "생육 단계별 median: Early 809.0, Late 672.0, Mid 737.0. 아직 가공 전이므로 원본 co2_ppm으로 그린다.",
+   "choices": [
+    "Late",
+    "Early",
+    "Mid"
+   ],
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>smartfarm_energy.csv</code>",
+    "시각화 유형 <b>박스차트</b>, 데이터 범위 = 전체 행 수",
+    "Y 컬럼 <code>co2_ppm</code>, X 컬럼 <code>growth_stage</code> → [분석하기]",
+    "해당 상자에 마우스를 올려 <b>median</b> 값 확인"
+   ],
+   "id": "q8"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "박스차트(X=<code>crop_type</code>, Y=<code>irrigation_liter</code>)에서 <b>가장 큰 이상치 값</b>이 나타나는 작물 유형은?",
+   "answer": 2,
+   "area": "데이터 시각화",
+   "explain": "작물별 최댓값(가장 위 점): Flower 4.10, Fruit 6.22, Leafy 11.49. 상자 길이(IQR)가 가장 긴 것은 Fruit(1.42)라서 상자 크기로 고르면 오답이다.",
+   "choices": [
+    "Flower",
+    "Leafy",
+    "Fruit"
+   ],
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>smartfarm_energy.csv</code>",
+    "시각화 유형 <b>박스차트</b>, 데이터 범위 = 전체 행 수",
+    "Y 컬럼 <code>irrigation_liter</code>, X 컬럼 <code>crop_type</code> → [분석하기]",
+    "해당 상자에 마우스를 올려 <b>max(가장 위 점)</b> 값 확인"
+   ],
+   "id": "q9"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "데이터 가공에서 결측치를 아래처럼 처리하고 저장했다. 가공 데이터의 <code>operation_mode_IM</code> <b>최빈값 비율(%)</b>을 소수점 셋째 자리에서 반올림하여 둘째 자리까지 쓰시오.",
+   "answer": 42.43,
+   "area": "데이터 가공",
+   "explain": "범주형 결측 280개를 최빈값이 아니라 <b>상수 'Auto'</b>로 채운다. 원본 비율 Auto 35.43%, Manual 38.85% → 가공 후 최빈값 Auto 1697개, 1697/4000×100 ≈ 42.4250%. most_frequent로 채우면 Manual가 45.85%가 되어 다른 답이 나온다.",
+   "tol": 0.00501,
+   "bullets": [
+    "<code>co2_ppm</code> → 결측값 대체(basic_imputer) · strategy <b>mean</b> → [보기] → [적용]",
+    "<code>ventilation_rate</code> → 결측값 대체(basic_imputer) · strategy <b>mean</b> → [보기] → [적용]",
+    "<code>operation_mode</code> → 결측값 대체(basic_imputer) · strategy <b>constant</b> · fill_value <b>Auto</b> → [보기] → [적용]",
+    "가공 후 <b>[가공데이터 저장]</b>까지 수행한다. (원본 파일 <code>smartfarm_energy.csv</code>)"
+   ],
+   "steps": [
+    "데이터 분석 › <b>데이터 가공</b> → 작업 데이터 <code>smartfarm_energy.csv</code>",
+    "<code>co2_ppm</code> → 결측값 대체(basic_imputer) · strategy <b>mean</b> → [보기] → [적용]",
+    "<code>ventilation_rate</code> → 결측값 대체(basic_imputer) · strategy <b>mean</b> → [보기] → [적용]",
+    "<code>operation_mode</code> → 결측값 대체(basic_imputer) · strategy <b>constant</b> · fill_value <b>Auto</b> → [보기] → [적용]",
+    "<b>[가공데이터 저장]</b> → <code>smartfarm_energy_processed.csv</code> 생성",
+    "기초정보분석 → <code>smartfarm_energy_processed.csv</code> · <code>operation_mode_IM</code> → 최빈값 표의 <b>비율</b>"
+   ],
+   "id": "q10"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "아래 조건으로 머신러닝 학습을 했을 때, 다음 세 모델 중 <b>MAE 평균 기준으로 성능이 가장 좋은</b> 모델은?",
+   "answer": 2,
+   "area": "머신러닝",
+   "explain": "MAE는 오차의 크기라 <b>작을수록</b> 좋다. Linear Regression 1.9643, Decision Tree Regressor 1.9024, Light Gradient Boosting Machine 1.2014.",
+   "choices": [
+    "Decision Tree Regressor",
+    "Light Gradient Boosting Machine",
+    "Linear Regression"
+   ],
+   "bullets": [
+    "작업 데이터: <code>smartfarm_energy_processed.csv</code>",
+    "Output 컬럼: <code>energy_kwh</code> · 데이터 유형 <b>Numeric</b>",
+    "Input 컬럼: <code>inside_temp</code>, <code>inside_humidity</code>, <code>co2_ppm_IM</code>, <code>light_intensity</code>, <code>irrigation_liter</code>, <code>ventilation_rate_IM</code>, <code>outside_temp</code>, <code>crop_type</code>, <code>growth_stage</code>, <code>operation_mode_IM</code>, <code>time_block</code> (나머지 컬럼은 제외 컬럼으로 이동)",
+    "학습 데이터 비율 <b>0.7</b> · 교차 검증 유형 <b>kfold</b> · 교차 검증 fold 수 <b>10</b>",
+    "타겟 데이터 불균형 처리 <b>없음</b> · 이상치 제외 여부 <b>포함</b>",
+    "ML 모델 선택: <b>Linear Regression</b>, <b>Decision Tree Regressor</b>, <b>Light Gradient Boosting Machine</b> (이 모델들만 선택) · 그 외 기본값"
+   ],
+   "steps": [
+    "AI 모델 학습 › <b>머신러닝</b> → 작업 데이터 <code>smartfarm_energy_processed.csv</code>",
+    "Output 컬럼 <code>energy_kwh</code>, 결측 원본 컬럼은 제외(→ _IM 사용)",
+    "데이터 유형·교차 검증 설정 확인",
+    "ML 모델 선택에서 <b>문제에 나온 모델만</b> 선택 → [학습 시작]",
+    "결과 표 정렬 기준을 <b>MAE</b>로 바꿔 1위 확인",
+    "MAE는 오름차순(작은 값이 1위)"
+   ],
+   "id": "q11"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "아래 조건으로 딥러닝 학습을 하고 <b>[모델 저장]</b>했다. 결과의 <code>mean_absolute_error</code> 값을 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
+   "answer": 1.595,
+   "area": "딥러닝",
+   "explain": "mean_absolute_error ≈ 1.5950 (loss=MSE 4.2578, R2 0.8127).",
+   "tol": 5.01e-05,
+   "bullets": [
+    "작업 데이터: <code>smartfarm_energy_processed.csv</code>",
+    "Output 컬럼: <code>energy_kwh</code> · 데이터 유형 <b>Numerical</b> · 활성함수 <b>relu</b> · FC 레이어 수 <b>1</b> · FC 레이어 크기 <b>128</b> · 드롭아웃 <b>0.2</b>",
+    "Input 컬럼: <code>inside_temp</code>, <code>inside_humidity</code>, <code>co2_ppm_IM</code>, <code>light_intensity</code>, <code>irrigation_liter</code>, <code>ventilation_rate_IM</code>, <code>outside_temp</code>, <code>crop_type</code>, <code>growth_stage</code>, <code>operation_mode_IM</code>, <code>time_block</code> (나머지 컬럼은 제외 컬럼으로 이동)",
+    "인코더 선택: <code>crop_type</code>=sparse, <code>growth_stage</code>=sparse, <code>operation_mode_IM</code>=sparse, <code>time_block</code>=sparse (그 외 Input 컬럼은 기본값)",
+    "Epochs <b>20</b> · Batch Size <b>128</b> · Early Stop <b>5</b> · Optimizer <b>adam</b> · Learning Rate <b>0.001</b> · 교차 검증 fold 수 <b>1</b>"
+   ],
+   "steps": [
+    "AI 모델 학습 › <b>딥러닝</b> → 작업 데이터 <code>smartfarm_energy_processed.csv</code>",
+    "Output 컬럼 <code>energy_kwh</code>, 결측 원본 컬럼 제외",
+    "Output 데이터 유형 <b>Numerical</b>, 활성함수 relu, FC 레이어 수 1, 크기 128, 드롭아웃 0.2",
+    "범주형 Input 4개의 인코더 <b>sparse</b>",
+    "Epochs 20, Batch Size 128",
+    "[학습 시작] → 로그에서 지표 확인 → <b>[모델 저장]</b>"
+   ],
+   "id": "q12"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "위에서 저장한 딥러닝 모델로 <b>변수 영향도 확인</b>(출력 변수 <code>energy_kwh</code>)을 했을 때 <b>영향력이 가장 큰</b> 변수는?",
+   "answer": 3,
+   "area": "AI 모델 활용",
+   "explain": "영향도 결과 순위: 1.outside_temp, 2.irrigation_liter, 3.light_intensity, 4.operation_mode_IM, 5.crop_type, 6.inside_temp, 7.ventilation_rate_IM, 8.inside_humidity, 9.co2_ppm_IM, 10.growth_stage, 11.time_block.",
+   "choices": [
+    "<code>ventilation_rate_IM</code>",
+    "<code>time_block</code>",
+    "<code>outside_temp</code>",
+    "<code>operation_mode_IM</code>"
+   ],
+   "steps": [
+    "AI 모델 활용 → 저장한 딥러닝 모델 선택",
+    "활용 선택 <b>변수 영향도 확인</b>",
+    "출력 변수 energy_kwh → [분석하기]"
+   ],
+   "id": "q13"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "저장한 딥러닝 모델로 아래 조건의 시간대 블록 에너지 사용량(<code>energy_kwh</code>)을 예측하시오. 결과를 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
+   "answer": 14.0377,
+   "area": "AI 모델 활용",
+   "explain": "시뮬레이션 결과 <code>energy_kwh_predictions</code> ≈ 14.0377 kWh. co2_ppm_IM·ventilation_rate_IM·operation_mode_IM 칸에 값을 넣는다.",
+   "tol": 5.01e-05,
+   "bullets": [
+    "<code>co2_ppm_IM</code>=720, <code>crop_type</code>=Leafy, <code>growth_stage</code>=Early, <code>inside_humidity</code>=70, <code>inside_temp</code>=19.5, <code>irrigation_liter</code>=1.4, <code>light_intensity</code>=260, <code>operation_mode_IM</code>=EnergySave, <code>outside_temp</code>=6, <code>time_block</code>=Night, <code>ventilation_rate_IM</code>=0.2"
+   ],
+   "steps": [
+    "AI 모델 활용 → 저장한 딥러닝 모델 선택",
+    "활용 선택 <b>시뮬레이션</b>",
+    "제시된 값을 모두 입력 → [시뮬레이션]"
+   ],
+   "id": "q14"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "12번과 같은 조건에서 <b>Epochs를 50</b>, <b>학습률(learning rate)을 0.01</b>로 바꿔 다시 학습했다. 결과의 <code>mean_absolute_error</code>를 소수점 다섯째 자리에서 반올림하여 넷째 자리까지 쓰시오.",
+   "answer": 1.1496,
+   "area": "딥러닝",
+   "explain": "두 값 모두 학습 Parameter 탭에 있다(학습률 기본값 0.001 → 0.01). Early Stop 5는 그대로라 실제 32회 학습. MAE 1.5950 → 1.1496.",
+   "tol": 5.01e-05,
+   "steps": [
+    "AI 모델 학습 › <b>딥러닝</b> → 작업 데이터 <code>smartfarm_energy_processed.csv</code>",
+    "Output 컬럼 <code>energy_kwh</code>, 결측 원본 컬럼 제외",
+    "12번 설정 그대로, 학습 Parameter의 <b>Epochs 50</b>, <b>Learning Rate 0.01</b>",
+    "[학습 시작] → 로그에서 지표 확인 → <b>[모델 저장]</b>"
+   ],
+   "id": "q15"
+  }
+ ]
+}

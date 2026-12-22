@@ -1,0 +1,83 @@
+{
+  "title": "금융 대출 장기 연체 예측 (분류)",
+  "task": "classification",
+  "target": "delinquent_90d",
+  "file": "loan_delinquency.csv",
+  "scenario": "저축은행 여신심사팀은 대출 뒤 장기 연체로 이어질 고객을 미리 가려내 심사 기준을 보완하려 한다. 대출 고객의 인적 사항(나이·성별·지역·직업·주거 형태), 소득·근속 연수·신용점수, 보유 대출·DTI·카드 한도 사용률, 대출 목적·금액·금리·기간, 최근 연체 횟수를 모았다. 연체 고객은 전체의 일부인 불균형 데이터다. 데이터 1행은 대출 1건이다.",
+  "mission": "대출 고객 정보로 90일 이상 장기 연체 여부(delinquent_90d: 1=연체, 0=정상)를 예측하는 AI 모델을 만든다.",
+  "columns": [
+    {
+      "name": "age",
+      "desc": "나이"
+    },
+    {
+      "name": "gender",
+      "desc": "성별(남/여)"
+    },
+    {
+      "name": "region",
+      "desc": "거주 지역"
+    },
+    {
+      "name": "job_type",
+      "desc": "직업 형태(사무직/전문직/자영업/생산직/무직)"
+    },
+    {
+      "name": "housing_type",
+      "desc": "주거 형태(자가/전세/월세)"
+    },
+    {
+      "name": "monthly_income_10k",
+      "desc": "월소득(만원)"
+    },
+    {
+      "name": "employment_years",
+      "desc": "근속 연수(년)"
+    },
+    {
+      "name": "credit_score",
+      "desc": "신용점수"
+    },
+    {
+      "name": "existing_loan_cnt",
+      "desc": "보유 대출 건수"
+    },
+    {
+      "name": "dti_pct",
+      "desc": "총부채상환비율 DTI(%)"
+    },
+    {
+      "name": "avg_utilization_pct",
+      "desc": "카드 평균 한도 사용률(%)"
+    },
+    {
+      "name": "loan_purpose",
+      "desc": "대출 목적(주택/생활비/사업/기타/학자금/자동차)"
+    },
+    {
+      "name": "loan_amount_10k",
+      "desc": "대출 금액(만원)"
+    },
+    {
+      "name": "interest_rate_pct",
+      "desc": "대출 금리(%)"
+    },
+    {
+      "name": "term_months",
+      "desc": "대출 기간(개월)"
+    },
+    {
+      "name": "late_payments_12m",
+      "desc": "최근 12개월 연체 횟수"
+    },
+    {
+      "name": "delinquent_90d",
+      "desc": "90일 이상 연체 여부(1=연체, 0=정상) — 타깃"
+    }
+  ],
+  "round": 12,
+  "label": "교재 B · 5회",
+  "group": "교재 실전형 B",
+  "source": "이패스 AICE BASIC 교재 실전 모의고사 5회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작",
+  "rows": 7000
+}

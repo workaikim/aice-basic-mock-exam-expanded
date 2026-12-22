@@ -1,0 +1,55 @@
+{
+  "title": "제조 공정 설비 고장 예측 (분류)",
+  "task": "classification",
+  "target": "failure",
+  "file": "manufacturing_process.csv",
+  "scenario": "부품 제조 공장의 설비보전팀은 설비가 멈추기 전에 고장을 예측해 점검 일정을 조정하려 한다. 설비 종류·작업 교대조·투입 자재 등급과 설비 온도·진동·작동 압력·연속 가동 시간·점검 후 경과일·불량률을 기록했다. 고장은 전체의 일부에 불과한 불균형 데이터다. 데이터 1행은 설비 1대의 한 작업 구간 기록이다.",
+  "mission": "공정 조건과 설비 상태 기록으로 설비 고장 여부(failure: 1=고장, 0=정상)를 예측하는 AI 모델을 만든다.",
+  "columns": [
+    {
+      "name": "machine_type",
+      "desc": "설비 종류(A-Press/B-Lathe/C-Mill/D-Weld)"
+    },
+    {
+      "name": "shift",
+      "desc": "작업 교대조(주간/야간/교대)"
+    },
+    {
+      "name": "material_grade",
+      "desc": "투입 자재 등급(G1/G2/G3)"
+    },
+    {
+      "name": "temperature_c",
+      "desc": "설비 온도(℃)"
+    },
+    {
+      "name": "vibration_mm_s",
+      "desc": "진동 속도(mm/s)"
+    },
+    {
+      "name": "pressure_kpa",
+      "desc": "작동 압력(kPa)"
+    },
+    {
+      "name": "runtime_hours",
+      "desc": "연속 가동 시간(시간)"
+    },
+    {
+      "name": "last_maintenance_days",
+      "desc": "최근 점검 후 경과일"
+    },
+    {
+      "name": "defect_rate_pct",
+      "desc": "불량률(%)"
+    },
+    {
+      "name": "failure",
+      "desc": "설비 고장 여부(1=고장, 0=정상) — 타깃"
+    }
+  ],
+  "round": 10,
+  "label": "교재 B · 3회",
+  "group": "교재 실전형 B",
+  "source": "이패스 AICE BASIC 교재 실전 모의고사 3회의 문항을 1:1로 옮김(묻는 내용·조건 동일) · 데이터와 문장은 자체 제작",
+  "rows": 6000
+}

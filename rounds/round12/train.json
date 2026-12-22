@@ -1,0 +1,136 @@
+{
+  "process_ops": [
+    {
+      "type": "impute",
+      "col": "monthly_income_10k",
+      "strategy": "median"
+    },
+    {
+      "type": "impute",
+      "col": "credit_score",
+      "strategy": "constant",
+      "fill": 600
+    },
+    {
+      "type": "impute",
+      "col": "employment_years",
+      "strategy": "mean"
+    },
+    {
+      "type": "drop",
+      "col": "region"
+    },
+    {
+      "type": "drop",
+      "col": "gender"
+    },
+    {
+      "type": "filter",
+      "col": "employment_years_IM",
+      "method": "percentile",
+      "lower": 0.05,
+      "upper": 0.99
+    },
+    {
+      "type": "kbins",
+      "col": "credit_score_IM",
+      "strategy": "uniform",
+      "n_bins": 10
+    }
+  ],
+  "ml": {
+    "out": "delinquent_90d",
+    "dtype": "Categorical",
+    "inputs": [
+      "age",
+      "job_type",
+      "housing_type",
+      "monthly_income_10k_IM",
+      "employment_years_IM",
+      "credit_score_IM_KD2",
+      "existing_loan_cnt",
+      "dti_pct",
+      "avg_utilization_pct",
+      "loan_purpose",
+      "loan_amount_10k",
+      "interest_rate_pct",
+      "term_months",
+      "late_payments_12m"
+    ],
+    "ratio": 0.7,
+    "cv": "stratifiedkfold",
+    "folds": 10,
+    "imbalance": "없음",
+    "outlier": "포함",
+    "models": [
+      "knn",
+      "rf",
+      "lightgbm"
+    ]
+  },
+  "dl": {
+    "out": "delinquent_90d",
+    "outType": "Category",
+    "inputs": [
+      "age",
+      "job_type",
+      "housing_type",
+      "monthly_income_10k_IM",
+      "employment_years_IM",
+      "credit_score_IM_KD2",
+      "existing_loan_cnt",
+      "dti_pct",
+      "avg_utilization_pct",
+      "loan_purpose",
+      "loan_amount_10k",
+      "interest_rate_pct",
+      "term_months",
+      "late_payments_12m"
+    ],
+    "outCfg": {
+      "activation": "sigmoid",
+      "fcLayers": 3,
+      "fcSize": 128,
+      "dropout": 0.2
+    },
+    "encoders": {
+      "age": "passthrough",
+      "job_type": "sparse",
+      "housing_type": "sparse",
+      "monthly_income_10k_IM": "passthrough",
+      "employment_years_IM": "passthrough",
+      "credit_score_IM_KD2": "passthrough",
+      "existing_loan_cnt": "passthrough",
+      "dti_pct": "passthrough",
+      "avg_utilization_pct": "passthrough",
+      "loan_purpose": "sparse",
+      "loan_amount_10k": "passthrough",
+      "interest_rate_pct": "passthrough",
+      "term_months": "passthrough",
+      "late_payments_12m": "passthrough"
+    },
+    "epochs": 15,
+    "batch": 128,
+    "earlyStop": 5,
+    "optimizer": "adam",
+    "lr": 0.005
+  },
+  "sims": [
+    {
+      "age": 32,
+      "job_type": "전문직",
+      "housing_type": "전세",
+      "monthly_income_10k_IM": 312,
+      "employment_years_IM": 3.2,
+      "credit_score_IM_KD2": 4,
+      "existing_loan_cnt": 2,
+      "dti_pct": 42.65,
+      "avg_utilization_pct": 55.76,
+      "loan_purpose": "주택",
+      "loan_amount_10k": 781,
+      "interest_rate_pct": 11.83,
+      "term_months": 36,
+      "late_payments_12m": 1
+    }
+  ]
+}
