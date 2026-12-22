@@ -7,6 +7,7 @@
 <title>AICE BASIC 실전 모의고사 확장판</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/css/exam.css">
+<style>.rnd-pdf{grid-column:1/-1}</style>
 </head>
 <body class="home">
 <header class="hp-top"><h1>AICE BASIC 실전 모의고사 확장판</h1></header>
@@ -44,6 +45,8 @@
 <script type="module">
 const HASH = '4ead173c9cd4fe04be4d77014405971041b4af1b9250258ee305491d6261fb34';
 const KEY = 'aicebasicx.entry';
+// 캡처 화면이 들어 있는 해설 PDF가 있는 회차: 회차 번호 → 내려받을 때 쓰는 파일 이름
+const PDF = { 13: '편의점_해설지.pdf', 14: '원전_해설지.pdf', 15: '공장에너지_해설지.pdf' };
 const $ = id => document.getElementById(id);
 async function sha256(s) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
@@ -70,6 +73,7 @@ function draw() {
           <div class="rnd-go">
             <a class="rnd-b exam" href="exam.html?r=${x.r}" target="_blank" rel="noopener">실전 모의고사</a>
             <a class="rnd-b study" href="exam.html?r=${x.r}&mode=study" target="_blank" rel="noopener">해설 모드</a>
+            ${PDF[x.r] ? `<a class="rnd-b study rnd-pdf" href="pdf/round${x.r}.pdf?v=1" download="${PDF[x.r]}">해설 PDF 다운</a>` : ''}
           </div>
         </div>`).join('')}</div></div>`).join('') : '<p class="foot">해당하는 회차가 없습니다.</p>';
 }
@@ -79,7 +83,7 @@ async function open() {
   draw();
 }
 // 회차는 새 탭에서 열린다. 새 탭은 sessionStorage를 물려받지 못하므로 링크를 누르는 순간 짧게 유효한 입장 표시를 남긴다
-const pass = e => { if (e.target.closest('.rnd-b') && sessionStorage.getItem(KEY) === 'ok') localStorage.setItem('aicebasicx.entryPass', String(Date.now())); };
+const pass = e => { if (e.target.closest('.rnd-b:not(.rnd-pdf)') && sessionStorage.getItem(KEY) === 'ok') localStorage.setItem('aicebasicx.entryPass', String(Date.now())); };
 ['pointerdown', 'click', 'auxclick', 'contextmenu', 'keydown'].forEach(t => $('groups').addEventListener(t, pass));
 // 새 탭에서 풀고 돌아오면 진행 상태(이어 풀기·결과)를 다시 그린다
 window.addEventListener('focus', () => { if (rounds.length) draw(); });
