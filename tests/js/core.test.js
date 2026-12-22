@@ -5,6 +5,7 @@ import { toDataset } from '../../assets/js/core/csv.js';
 import { colStats, corrMatrix, boxStats, histogram } from '../../assets/js/core/stats.js';
 import { applyOp, opsSignature, opToken, kbinsTransform } from '../../assets/js/core/ops.js';
 import { mlKey, dlKey } from '../../assets/js/core/keys.js';
+import { applyOps } from '../../assets/js/sim/store.js';
 
 const root = new URL('../../', import.meta.url);
 const load = n => toDataset('d', readFileSync(new URL(`rounds/round${n}/data.csv`, root), 'utf8'));
@@ -107,4 +108,26 @@ test('학습 키가 Python과 바이트 단위 동일', () => {
   for (const k of all) {
     assert.equal(k.kind === 'ml' ? mlKey(k.cfg) : dlKey(k.cfg), k.key);
   }
+});
+
+test('가공 내역 순서가 어긋나도 화면이 멈추지 않는다', () => {
+  const raw = toDataset('d', 'id,x,k\n1,1,a\n2,,\n3,3,b\n4,4,b\n');
+  const im = (col, strategy) => ({ type: 'impute', col, strategy }), oe = { type: 'encode', col: 'k_IM', method: 'ordinal' };
+  const names = r => r.columns.slice(3).map(c => c.name);
+  // 앞 단계를 다시 적용해 뒤로 밀린 경우: 재료가 생긴 다음 이어서 적용
+  let r = applyOps(raw, [oe, im('k', 'most_frequent')]);
+  assert.deepEqual(names(r), ['k_IM', 'k_IM_OE']);
+  assert.deepEqual(r.ops.map(o => o.type), ['impute', 'encode']);
+  assert.deepEqual(r.data.k_IM_OE, [0, 1, 1, 1]);
+  // 잘못 만든 컬럼을 삭제하고 다시 만든 경우: 새 컬럼은 남는다
+  r = applyOps(raw, [{ type: 'drop', col: 'x_IM' }, im('x', 'median')]);
+  assert.deepEqual(names(r), ['x_IM']);
+  assert.equal(r.data.x_IM[1], 3);
+  // 파생 컬럼을 지운 뒤 재료를 다시 만들어도 지운 컬럼은 되살아나지 않는다
+  assert.deepEqual(names(applyOps(raw, [oe, { type: 'drop', col: 'k_IM_OE' }, im('k', 'most_frequent')])), ['k_IM']);
+  // 끝내 적용할 수 없는 단계는 뺀다
+  assert.deepEqual(applyOps(raw, [oe]).ops, []);
+  // 고유값이 너무 많은 컬럼의 원-핫 인코딩은 거절한다
+  const big = toDataset('d', 'id\n' + Array.from({ length: 1000 }, (_, i) => `S${i}`).join('\n') + '\n');
+  assert.throws(() => applyOp(big, { type: 'encode', col: 'id', method: 'onehot' }), e => e.categories === 1000);
 });

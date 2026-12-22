@@ -55,6 +55,9 @@ export function mostFrequent(values) { const t = top5(values); return t.length ?
 
 export function colDtype(ds, col) { return ds.columns.find(c => c.name === col).dtype; }
 
+// 번호·ID처럼 고유값이 아주 많은 컬럼을 원-핫 인코딩하면 컬럼이 수만 개 생겨 브라우저가 멈춘다
+export const MAX_ONEHOT = 300;
+
 export function applyOp(ds, op) {
   const { type, col } = op, s = ds.data[col], dtype = colDtype(ds, col);
   if (type === 'impute') {
@@ -87,6 +90,7 @@ export function applyOp(ds, op) {
       const idx = new Map(cats.map((c, i) => [c, i]));
       return withColumn(ds, col + SUFFIX.ordinal, 'float64', s.map(v => (isNull(v) ? null : idx.get(v))));
     }
+    if (cats.length > MAX_ONEHOT) throw Object.assign(new Error('onehot: too many categories'), { categories: cats.length });
     let out = ds;
     for (const c of cats) out = withColumn(out, `${col}_${c}`, 'float64', s.map(v => (isNull(v) ? null : v === c ? 1 : 0)));
     return out;

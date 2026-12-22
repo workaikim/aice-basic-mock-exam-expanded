@@ -15,7 +15,12 @@ export function render(el, ctx) {
   const statsCard = h('section', { class: 'card res-card st-card' }), resCard = h('section', { class: 'card res-card pr-card' });
 
   const baseDs = () => ctx.store.dataset(P.base);
-  const work = () => ctx.store.build([...baseDs().ops, ...P.ops], P.base);
+  let memo = null; // 한 번 그릴 때 여러 번 부르므로 같은 가공 내역이면 다시 계산하지 않는다
+  const work = () => {
+    const ops = [...baseDs().ops, ...P.ops], key = JSON.stringify([P.base, ops]);
+    if (!memo || memo.key !== key) memo = { key, ds: ctx.store.build(ops, P.base) };
+    return memo.ds;
+  };
 
   function drawC1() {
     const D = P.base ? work() : null;
@@ -127,7 +132,10 @@ export function render(el, ctx) {
     if (op === 'x') return errorModal(UNSUPPORTED, '알림');
     const D = work();
     let out;
-    try { out = applyOp(D, op); } catch { return errorModal('가공 중 오류가 발생했습니다. 설정을 확인한 후 다시 시도해 주세요.'); }
+    try { out = applyOp(D, op); } catch (e) {
+      if (e.categories) return errorModal(`${op.col} 컬럼은 고유한 값이 ${e.categories.toLocaleString('en-US')}개라 onehot_encoder로 변환할 수 없습니다. 컬럼이나 가공 방법을 확인해 주세요.`, '알림');
+      return errorModal('가공 중 오류가 발생했습니다. 설정을 확인한 후 다시 시도해 주세요.');
+    }
     const col = op.col, before = D.data[col];
     const outCols = produced(op);
     let node, msg;
@@ -173,7 +181,7 @@ export function render(el, ctx) {
   }
   function saveData() {
     if (!P.ops.length) return modal('알림', h('p', {}, '저장할 가공 내역이 없습니다. 가공 방법을 [보기]로 확인한 뒤 [적용]하고 저장하세요.'), [['확인', null, 'primary']]);
-    const name = ctx.store.saveProcessed(P.base, [...baseDs().ops, ...P.ops]);
+    const name = ctx.store.saveProcessed(P.base, work().ops);
     toast(`${name} 파일이 저장되었습니다.`, 'ok');
     P.base = name; P.ops = []; ctx.state.dataset = name; preview = null;
     draw();
