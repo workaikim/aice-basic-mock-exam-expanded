@@ -7,7 +7,7 @@
 <title>AICE BASIC 실전 모의고사 확장판</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/css/exam.css">
-<style>.rnd-pdf{grid-column:1/-1}</style>
+<style>.tip{margin:0 0 14px;padding:10px 14px;border-radius:8px;background:#fff5df;border:1px solid #ecd294;font-size:14.5px;line-height:1.6;color:#111}.rnd-pdf{grid-column:1/-1}</style>
 </head>
 <body class="home">
 <header class="hp-top"><h1>AICE BASIC 실전 모의고사 확장판</h1></header>
@@ -27,6 +27,7 @@
       <button class="ft" data-f="regression" type="button">회귀</button>
       <button class="ft" data-f="todo" type="button">안 푼 회차</button>
     </div>
+    <p class="tip"><b>화면이 멈추거나 오류 창이 나오면</b> 시험 화면에서 <b>Ctrl + Shift + R</b>을 누르세요. 적어 둔 답과 남은 시간은 그대로 있습니다. 저장하지 않은 가공은 다시 하면 됩니다.</p>
     <div id="groups"></div>
   </section>
 
@@ -73,8 +74,8 @@ function draw() {
           <div class="rnd-h"><span class="rnd-n">${esc(x.label)}</span><span class="rnd-k ${x.task === 'classification' ? 'cls' : 'reg'}">${x.task === 'classification' ? '분류' : '회귀'}</span></div>
           <div class="rnd-t">${esc(x.title.replace(/\s*\((분류|회귀)\)$/, ''))}</div>
           <div class="rnd-go">
-            <a class="rnd-b exam" href="exam.html?r=${x.r}" target="_blank" rel="noopener">실전 모의고사</a>
-            <a class="rnd-b study" href="exam.html?r=${x.r}&mode=study" target="_blank" rel="noopener">해설 모드</a>
+            <a class="rnd-b exam" href="exam.html?r=${x.r}&v=20261222a" target="_blank" rel="noopener">실전 모의고사</a>
+            <a class="rnd-b study" href="exam.html?r=${x.r}&v=20261222a&mode=study" target="_blank" rel="noopener">해설 모드</a>
             ${PDF[x.r] ? `<a class="rnd-b study rnd-pdf" href="pdf/round${x.r}.pdf?v=1" download="${PDF[x.r]}">해설 PDF 다운</a>` : ''}
           </div>
         </div>`).join('')}</div></div>`).join('') : '<p class="foot">해당하는 회차가 없습니다.</p>';
