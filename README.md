@@ -2,7 +2,7 @@
 
 AIDU 화면을 브라우저로 옮긴 60분 실전 연습 환경입니다(연습용, 비공식).
 
-이 저장소는 [workaikim/aice-basic-mock-exam](https://github.com/workaikim/aice-basic-mock-exam)의 확장판입니다. 원본의 회차 3–12는 그대로 두고 회차 13–14(실전형 C)를 더했습니다. 풀이 기록과 입장 표시는 원본과 섞이지 않도록 브라우저 저장소에서 `aicebasicx` 접두어를 씁니다.
+이 저장소는 [workaikim/aice-basic-mock-exam](https://github.com/workaikim/aice-basic-mock-exam)의 확장판입니다. 원본의 회차 3–12는 그대로 두고 회차 13–15(실전형 C)를 더했습니다. 풀이 기록과 입장 표시는 원본과 섞이지 않도록 브라우저 저장소에서 `aicebasicx` 접두어를 씁니다.
 
 - 실행: `python -m http.server` 후 http://localhost:8000
 - 테스트: `node --test tests/js/core.test.js tests/js/grade.test.js`, `python -X utf8 -I -m pytest tests/py`
@@ -17,6 +17,7 @@ AIDU 화면을 브라우저로 옮긴 60분 실전 연습 환경입니다(연습
 | 8–12 | 교재 실전형 B | 이패스 교재 실전 모의고사 1~5회의 15문항을 1:1로 옮김 |
 | 13 | 실전형 C | 편의점 신상 간식 품절 시간 예측(회귀). 문장과 데이터를 자체 제작 |
 | 14 | 실전형 C | 원전 부품 품질검사 결과 예측(분류). 문장과 데이터를 자체 제작 |
+| 15 | 실전형 C | 공장 에너지 사용량 예측(회귀). 문장과 데이터를 자체 제작. 데이터는 배포한 energy.csv 보관본을 그대로 씀 |
 
 실전형 C의 딥러닝 결과는 드롭아웃을 실제로 적용하는 작은 신경망(`tools/nn.py`)으로 계산합니다. 회차 14는 이웃 수를 바꾼 K Nearest Neighbor 결과(`knn.json`)도 함께 둡니다.
 

@@ -362,6 +362,9 @@ def run_dl(df, cfg, sims=()):
     else:
         mae = float(mean_absolute_error(yte, pred)); mse = float(mean_squared_error(yte, pred))
         r2 = float(r2_score(yte, pred)); mape = float(mean_absolute_percentage_error(yte, pred))
+        if cfg.get("znorm"):  # 회차 15: 오차를 표준화한 타깃 단위로 보여 준다
+            _s = float(ytr.std()); mae /= _s; mse /= _s * _s
+            curves["loss"] = {p: [round(v / _s / _s, 6) for v in q] for p, q in curves["loss"].items()}
         text = (f"===== {target} =====\nloss: {mse}\nmean_absolute_error: {mae}\nmean_absolute_percentage_error: {mape}\n"
                 f"mean_squared_error: {mse}\nr2: {r2}\nroot_mean_squared_error: {float(np.sqrt(mse))}\n\n"
                 f"===== combined =====\nloss: {mse}\n")

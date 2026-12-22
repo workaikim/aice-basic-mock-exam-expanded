@@ -1,0 +1,298 @@
+{
+ "round": 15,
+ "questions": [
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "<b>문제 상황</b>에 나온 <b>과제</b>(<code>usage_year</code> 예측)를 해결하려면 어떤 유형의 머신러닝을 써야 하는가? (타깃 값의 형태는 문제 상황의 컬럼 설명에서 확인)",
+   "answer": 1,
+   "area": "문제 이해",
+   "explain": "타깃이 정해진 범주(예/아니오 등) 중 하나이면 분류, 연속된 숫자이면 회귀다. 군집은 정답 레이블이 없을 때 쓰는 비지도 학습이다.",
+   "choices": [
+    "회귀",
+    "분류",
+    "군집",
+    "시계열 예측"
+   ],
+   "id": "q1"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "다음 중 <b>고유한 값(distinct)의 개수가 3개보다 적은</b> 컬럼은?",
+   "answer": 1,
+   "area": "기초정보분석",
+   "explain": "effective_yn은 해당과 미해당뿐이라 distinct가 2다. usage_time만 해도 552개다. distinct(%)는 개수가 아니라 비율이다.",
+   "choices": [
+    "<code>effective_yn</code>",
+    "<code>usage_time</code>",
+    "<code>usage_winter</code>",
+    "<code>usage_summer</code>"
+   ],
+   "steps": [
+    "데이터 분석 › <b>기초정보분석</b> → 작업 데이터 <code>energy.csv</code>",
+    "데이터 범위를 <b>전체 행 수</b>로 맞춘다 (기본 1000행 주의)",
+    "컬럼 <code>effective_yn</code> 선택 → [분석하기]",
+    "결과 카드에서 <b>distinct</b> 확인"
+   ],
+   "id": "q2"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "<code>usage_year</code>의 통계값 가운데 <b>가장 작은</b> 것은?",
+   "answer": 3,
+   "area": "기초정보분석",
+   "explain": "중앙값(median) 48,571.01, 평균(mean) 48,192.63, 제3사분위수(q3) 53,482.04, 최빈값 39,521.67. 최빈값은 가장 자주 나온 값이다. 그 값이 나온 횟수(빈도)와 헷갈리지 않는다.",
+   "choices": [
+    "평균(mean)",
+    "중앙값(median)",
+    "최빈값",
+    "제3사분위수(q3)"
+   ],
+   "steps": [
+    "데이터 분석 › <b>기초정보분석</b> → 작업 데이터 <code>energy.csv</code>",
+    "데이터 범위를 <b>전체 행 수</b>로 맞춘다 (기본 1000행 주의)",
+    "컬럼 <code>usage_year</code> 선택 → [분석하기]",
+    "결과 카드에서 <b>mean · median · q3 · 최빈값 표의 첫 줄</b> 확인"
+   ],
+   "id": "q3"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "박스차트로 <code>demand_yn</code>에 따른 <code>usage_time</code>의 분포를 그렸다. <b>해당</b> 그룹에서 이보다 큰 값을 이상치로 보는 <b>위쪽 경계(upper fence)</b>를 소수점 둘째 자리까지 쓰시오.",
+   "answer": 6.24,
+   "area": "데이터 시각화",
+   "explain": "q1 3.87, q3 4.83. upper fence는 q3 + 1.5 × IQR을 넘지 않는 가장 큰 실제 값이다. max는 이상치까지 포함한 값이라 답이 아니다.",
+   "tol": 0.00501,
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>energy.csv</code>",
+    "시각화 유형 <b>박스차트</b>, 데이터 범위 = 전체 행 수",
+    "Y 컬럼 <code>usage_time</code>, X 컬럼 <code>demand_yn</code> → [분석하기]",
+    "해당 상자에 마우스를 올려 <b>upper fence</b> 값 확인"
+   ],
+   "id": "q4"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "박스차트로 <code>effective_yn</code>에 따른 <code>usage_year</code>의 분포를 그렸다. <b>해당</b> 그룹의 <b>제1사분위수(q1)</b>를 천(k) 단위로 반올림하여 정수로 쓰시오. (예: 34.2k이면 34)",
+   "answer": 80,
+   "area": "데이터 시각화",
+   "explain": "q1은 79.7454k다. 해당은 20,000개 가운데 10개뿐이라 데이터 범위를 1000으로 두면 상자가 나오지 않는다.",
+   "tol": 0,
+   "steps": [
+    "데이터 분석 › <b>시각화 분석</b> → 작업 데이터 <code>energy.csv</code>",
+    "시각화 유형 <b>박스차트</b>, 데이터 범위 = 전체 행 수",
+    "Y 컬럼 <code>usage_year</code>, X 컬럼 <code>effective_yn</code> → [분석하기]",
+    "해당 상자에 마우스를 올려 <b>q1</b> 값 확인"
+   ],
+   "id": "q5"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "전체 컬럼 가운데 <b>결측치가 있는 컬럼</b>은 모두 몇 개인가?",
+   "answer": 4,
+   "area": "기초정보분석",
+   "explain": "usage_time 9개, dev_type 93개, demand_yn 213개, managed_yn 291개. 빈칸의 개수(606)가 아니라 컬럼의 개수를 묻는다.",
+   "tol": 0,
+   "steps": [
+    "데이터 분석 › <b>기초정보분석</b> → 작업 데이터 <code>energy.csv</code>",
+    "데이터 범위를 <b>전체 행 수</b>로 맞춘다 (기본 1000행 주의)",
+    "컬럼 모두 선택 → [분석하기]",
+    "컬럼마다 <b>missing</b>이 0보다 큰지 센다"
+   ],
+   "id": "q6"
+  },
+  {
+   "points": 5,
+   "type": "choice",
+   "text": "행을 구분하는 번호일 뿐인 컬럼을 <b>삭제</b>하고 [가공데이터 저장]했다. 남은 컬럼의 유형별 개수로 알맞은 것은?",
+   "answer": 4,
+   "area": "데이터 가공",
+   "explain": "factory_id는 모든 행의 값이 다르다(distinct(%) 100). Object 하나가 빠져 Numeric 5개, Object 4개가 된다.",
+   "choices": [
+    "Numeric 6개, Object 5개",
+    "Numeric 4개, Object 5개",
+    "Numeric 5개, Object 5개",
+    "Numeric 5개, Object 4개"
+   ],
+   "steps": [
+    "데이터 분석 › <b>데이터 가공</b> → 작업 데이터 <code>energy.csv</code>",
+    "<code>factory_id</code> 컬럼 삭제",
+    "<b>[가공데이터 저장]</b> → <code>energy_processed.csv</code> 생성"
+   ],
+   "id": "q7"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "이어서 범주형 컬럼의 결측값을 모두 <b>최빈값</b>으로 대체했다. 새로 생긴 <code>dev_type_IM</code>에서 <b>최빈값의 빈도(count)</b>를 쓰시오.",
+   "answer": 15931,
+   "area": "데이터 가공",
+   "explain": "원래 B 15,838건에 빈칸 93개가 채워져 15,931건이 된다. 원본 컬럼의 15,838을 쓰면 오답이다.",
+   "tol": 0,
+   "bullets": [
+    "<code>dev_type</code> → 결측값 대체(basic_imputer) · strategy <b>most_frequent</b> → [보기] → [적용]",
+    "<code>demand_yn</code> → 결측값 대체(basic_imputer) · strategy <b>most_frequent</b> → [보기] → [적용]",
+    "<code>managed_yn</code> → 결측값 대체(basic_imputer) · strategy <b>most_frequent</b> → [보기] → [적용]"
+   ],
+   "steps": [
+    "데이터 분석 › <b>데이터 가공</b> → 작업 데이터 <code>energy.csv</code>",
+    "<code>dev_type</code> → 결측값 대체(basic_imputer) · strategy <b>most_frequent</b> → [보기] → [적용]",
+    "<code>demand_yn</code> → 결측값 대체(basic_imputer) · strategy <b>most_frequent</b> → [보기] → [적용]",
+    "<code>managed_yn</code> → 결측값 대체(basic_imputer) · strategy <b>most_frequent</b> → [보기] → [적용]",
+    "<code>dev_type_IM</code>을 선택해 최빈값 표의 빈도 확인"
+   ],
+   "id": "q8"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "이어서 수치형 컬럼의 결측값을 모두 <b>중앙값(median)</b>으로 대체했다. <code>usage_time_IM</code>의 <b>표준편차(sd)</b>를 소수점 둘째 자리까지 쓰시오.",
+   "answer": 0.82,
+   "area": "데이터 가공",
+   "explain": "빈칸 9개에 중앙값 4.40이 들어간다. strategy의 기본값은 most_frequent이므로 median으로 바꿔야 한다.",
+   "tol": 0.00501,
+   "bullets": [
+    "<code>usage_time</code> → 결측값 대체(basic_imputer) · strategy <b>median</b> → [보기] → [적용]"
+   ],
+   "steps": [
+    "데이터 분석 › <b>데이터 가공</b> → 작업 데이터 <code>energy.csv</code>",
+    "<code>usage_time</code> → 결측값 대체(basic_imputer) · strategy <b>median</b> → [보기] → [적용]",
+    "<code>usage_time_IM</code>을 선택해 sd 확인"
+   ],
+   "id": "q9"
+  },
+  {
+   "points": 5,
+   "type": "number",
+   "text": "이어서 아래 두 컬럼을 <b>ordinal_encoder</b>로 변환하고 [가공데이터 저장]했다. <code>demand_yn_IM_OE</code>의 <b>표준편차(sd)</b>를 소수점 둘째 자리까지 쓰시오.",
+   "answer": 0.49,
+   "area": "데이터 가공",
+   "explain": "미해당 0, 해당 1로 바뀐다. sd 0.49. 바로 옆의 mean(0.42)과 헷갈리지 않는다.",
+   "tol": 0.00501,
+   "bullets": [
+    "<code>demand_yn_IM</code> → 데이터 변환 <b>ordinal_encoder</b> → [보기] → [적용]",
+    "<code>managed_yn_IM</code> → 데이터 변환 <b>ordinal_encoder</b> → [보기] → [적용]"
+   ],
+   "steps": [
+    "데이터 분석 › <b>데이터 가공</b> → 작업 데이터 <code>energy.csv</code>",
+    "<code>demand_yn_IM</code> → 데이터 변환 <b>ordinal_encoder</b> → [보기] → [적용]",
+    "<code>managed_yn_IM</code> → 데이터 변환 <b>ordinal_encoder</b> → [보기] → [적용]",
+    "<b>[가공데이터 저장]</b> → <code>energy_processed.csv</code> 생성"
+   ],
+   "id": "q10"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "가공 데이터(<code>energy_processed.csv</code>)로 아래 세 모델을 학습했다. <b>MSE 기준으로 성능이 가장 좋은</b> 모델은?",
+   "answer": 3,
+   "area": "머신러닝",
+   "explain": "MSE: Linear Regression 16,270,359, K Neighbors Regressor 47,313,261, Decision Tree Regressor 30,068,552. 오차를 제곱해 평균 낸 값이라 작을수록 좋다.",
+   "choices": [
+    "K Neighbors Regressor",
+    "Decision Tree Regressor",
+    "Linear Regression"
+   ],
+   "bullets": [
+    "작업 데이터: <code>energy_processed.csv</code>",
+    "Output 컬럼: <code>usage_year</code> · 데이터 유형 <b>Numeric</b>",
+    "Input 컬럼: <code>usage_winter</code>, <code>usage_summer</code>, <code>usage_m_pk</code>, <code>effective_yn</code>, <code>dev_type_IM</code>, <code>usage_time_IM</code>, <code>demand_yn_IM_OE</code>, <code>managed_yn_IM_OE</code> (나머지 컬럼은 제외 컬럼으로 이동)",
+    "학습 데이터 비율 <b>0.7</b> · 교차 검증 유형 <b>kfold</b> · 교차 검증 fold 수 <b>10</b>",
+    "타겟 데이터 불균형 처리 <b>없음</b> · 이상치 제외 여부 <b>포함</b>",
+    "ML 모델 선택: <b>Linear Regression</b>, <b>K Neighbors Regressor</b>, <b>Decision Tree Regressor</b> (이 모델들만 선택) · 그 외 기본값"
+   ],
+   "steps": [
+    "AI 모델 학습 › <b>머신러닝</b> → 작업 데이터 <code>energy_processed.csv</code>",
+    "Output 컬럼 <code>usage_year</code>, 결측 원본 컬럼은 제외(→ _IM 사용)",
+    "데이터 유형·교차 검증 설정 확인",
+    "ML 모델 선택에서 <b>문제에 나온 모델만</b> 선택 → [학습 시작]",
+    "결과 표 정렬 기준을 <b>MSE</b>로 바꿔 1위 확인"
+   ],
+   "id": "q11"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "가공 데이터(<code>energy_processed.csv</code>)로 아래 조건의 딥러닝 모델을 학습하고 저장했다. <b>MSE(mean_squared_error)</b>를 소수점 넷째 자리까지 쓰시오.",
+   "answer": 0.2213,
+   "area": "딥러닝",
+   "explain": "evaluation의 mean_squared_error = 0.2213. 크기를 맞춘(표준화한) 값으로 계산해서 머신러닝의 MSE보다 훨씬 작게 보인다. 실제 AIDU에서는 실행할 때마다 값이 조금 달라진다.",
+   "tol": 5.01e-05,
+   "bullets": [
+    "작업 데이터: <code>energy_processed.csv</code>",
+    "Output 컬럼: <code>usage_year</code> · 데이터 유형 <b>Numerical</b> · 활성함수 <b>linear</b> · FC 레이어 수 <b>1</b> · FC 레이어 크기 <b>64</b> · 드롭아웃 <b>0</b>",
+    "Input 컬럼: <code>usage_winter</code>, <code>usage_summer</code>, <code>usage_m_pk</code>, <code>effective_yn</code>, <code>dev_type_IM</code>, <code>usage_time_IM</code>, <code>demand_yn_IM_OE</code>, <code>managed_yn_IM_OE</code> (나머지 컬럼은 제외 컬럼으로 이동)",
+    "인코더 선택: <code>effective_yn</code>=sparse, <code>dev_type_IM</code>=sparse (그 외 Input 컬럼은 기본값)",
+    "Epochs <b>15</b> · Batch Size <b>64</b> · Early Stop <b>5</b> · Optimizer <b>adam</b> · Learning Rate <b>0.001</b> · 교차 검증 fold 수 <b>1</b>"
+   ],
+   "steps": [
+    "AI 모델 학습 › <b>딥러닝</b> → 작업 데이터 <code>energy_processed.csv</code>",
+    "Output 컬럼 <code>usage_year</code>, 결측 원본 컬럼 제외",
+    "범주형 Input 컬럼의 인코더를 <b>sparse</b>로 변경",
+    "Output 컬럼을 눌러 활성함수·FC 레이어·드롭아웃 설정",
+    "Epochs 15, Batch Size 64",
+    "[학습 시작] → 로그에서 지표 확인 → <b>[모델 저장]</b>"
+   ],
+   "id": "q12"
+  },
+  {
+   "points": 10,
+   "type": "choice",
+   "text": "앞 문항에서 저장한 모델의 변수 영향도를 확인했다. <code>usage_year</code> 예측에 <b>가장 크게 영향을 주는</b> 컬럼은?",
+   "answer": 2,
+   "area": "AI 모델 활용",
+   "explain": "상위 3개: usage_time_IM 0.5881, usage_m_pk 0.4204, usage_summer 0.3308. usage_year는 예측할 대상이라 영향을 주는 변수가 될 수 없다.",
+   "choices": [
+    "<code>usage_m_pk</code>",
+    "<code>usage_time_IM</code>",
+    "<code>usage_year</code>",
+    "<code>usage_winter</code>"
+   ],
+   "steps": [
+    "AI 모델 활용 → 저장한 딥러닝 모델 선택",
+    "활용 선택 <b>변수 영향도 확인</b>",
+    "[분석하기] → 1위 확인"
+   ],
+   "id": "q13"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "같은 모델에 아래 조건을 넣어 시뮬레이션했다. 예측된 <code>usage_year</code>을 반올림하여 <b>정수</b>로 쓰시오.",
+   "answer": 54217,
+   "area": "AI 모델 활용",
+   "explain": "예측값 54216.8056 → 54217.",
+   "tol": 0,
+   "bullets": [
+    "<code>usage_winter</code> 4200, <code>usage_summer</code> 5300, <code>usage_m_pk</code> 3000, <code>effective_yn</code> 미해당, <code>dev_type_IM</code> A, <code>usage_time_IM</code> 3.5, <code>demand_yn_IM_OE</code> 0, <code>managed_yn_IM_OE</code> 0"
+   ],
+   "steps": [
+    "AI 모델 활용 → 저장한 딥러닝 모델 선택",
+    "활용 선택 <b>시뮬레이션</b>",
+    "조건값을 이름을 보며 입력 → [시뮬레이션]"
+   ],
+   "id": "q14"
+  },
+  {
+   "points": 10,
+   "type": "number",
+   "text": "딥러닝 설정에서 <b>전체 데이터를 몇 번 반복해 학습할지 정하는 Parameter</b>만 <b>25</b>로 바꿔 다시 학습했다. <b>MSE</b>를 소수점 넷째 자리까지 쓰시오.",
+   "answer": 0.2202,
+   "area": "딥러닝",
+   "explain": "Epochs를 15 → 25로 바꾼다. MSE가 0.2213에서 0.2202로 조금 줄어든다. 24번째에서 멈춘 것은 Early Stop 때문이다. 실제 AIDU에서는 실행할 때마다 값이 조금 달라진다.",
+   "tol": 5.01e-05,
+   "steps": [
+    "AI 모델 학습 › <b>딥러닝</b> → 작업 데이터 <code>energy_processed.csv</code>",
+    "Output 컬럼 <code>usage_year</code>, 결측 원본 컬럼 제외",
+    "<b>Epochs</b>만 25로 변경 (Batch Size와 헷갈리지 않기)",
+    "[학습 시작] → 로그에서 지표 확인 → <b>[모델 저장]</b>"
+   ],
+   "id": "q15"
+  }
+ ]
+}

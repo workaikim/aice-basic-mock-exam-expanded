@@ -1,0 +1,116 @@
+{
+  "process_ops": [
+    {
+      "type": "drop",
+      "col": "factory_id"
+    },
+    {
+      "type": "impute",
+      "col": "dev_type",
+      "strategy": "most_frequent"
+    },
+    {
+      "type": "impute",
+      "col": "demand_yn",
+      "strategy": "most_frequent"
+    },
+    {
+      "type": "impute",
+      "col": "managed_yn",
+      "strategy": "most_frequent"
+    },
+    {
+      "type": "impute",
+      "col": "usage_time",
+      "strategy": "median"
+    },
+    {
+      "type": "encode",
+      "col": "demand_yn_IM",
+      "method": "ordinal"
+    },
+    {
+      "type": "encode",
+      "col": "managed_yn_IM",
+      "method": "ordinal"
+    }
+  ],
+  "ml": {
+    "out": "usage_year",
+    "dtype": "Numeric",
+    "inputs": [
+      "usage_winter",
+      "usage_summer",
+      "usage_m_pk",
+      "effective_yn",
+      "dev_type_IM",
+      "usage_time_IM",
+      "demand_yn_IM_OE",
+      "managed_yn_IM_OE"
+    ],
+    "ratio": 0.7,
+    "cv": "kfold",
+    "folds": 10,
+    "imbalance": "없음",
+    "outlier": "포함",
+    "models": [
+      "lr",
+      "knn",
+      "dt"
+    ]
+  },
+  "dl": {
+    "out": "usage_year",
+    "outType": "Numerical",
+    "inputs": [
+      "usage_winter",
+      "usage_summer",
+      "usage_m_pk",
+      "effective_yn",
+      "dev_type_IM",
+      "usage_time_IM",
+      "demand_yn_IM_OE",
+      "managed_yn_IM_OE"
+    ],
+    "net": true,
+    "znorm": true,
+    "outCfg": {
+      "activation": "linear",
+      "fcLayers": 1,
+      "fcSize": 64,
+      "dropout": 0
+    },
+    "encoders": {
+      "usage_winter": "passthrough",
+      "usage_summer": "passthrough",
+      "usage_m_pk": "passthrough",
+      "effective_yn": "sparse",
+      "dev_type_IM": "sparse",
+      "usage_time_IM": "passthrough",
+      "demand_yn_IM_OE": "passthrough",
+      "managed_yn_IM_OE": "passthrough"
+    },
+    "epochs": 15,
+    "batch": 64,
+    "earlyStop": 5,
+    "optimizer": "adam",
+    "lr": 0.001
+  },
+  "dl_extra": [
+    {
+      "epochs": 25
+    }
+  ],
+  "sims": [
+    {
+      "usage_winter": 4200,
+      "usage_summer": 5300,
+      "usage_m_pk": 3000,
+      "effective_yn": "미해당",
+      "dev_type_IM": "A",
+      "usage_time_IM": 3.5,
+      "demand_yn_IM_OE": 0,
+      "managed_yn_IM_OE": 0
+    }
+  ]
+}

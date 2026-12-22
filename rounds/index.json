@@ -118,5 +118,15 @@
   "file": "nuclear_parts.csv",
   "rows": 18000,
   "source": "실전 유형(분류)의 흐름을 따라 자체 제작 · 데이터는 가상"
+ },
+ {
+  "r": 15,
+  "label": "실전 C · 3회",
+  "group": "실전형 C",
+  "title": "공장 에너지 사용량 예측 (회귀)",
+  "task": "regression",
+  "file": "energy.csv",
+  "rows": 20000,
+  "source": "실전 유형(회귀)의 흐름을 따라 자체 제작 · 데이터는 가상"
  }
 ]
