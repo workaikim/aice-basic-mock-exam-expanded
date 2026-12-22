@@ -1,6 +1,7 @@
-import { h, pageHeader, settingsCard, resultCard, label, colList, slider, btn, dropdown, emptyState, chartCard, toast, errorModal, spinner, wait, help, COLORS } from '../ui.js';
+import { h, pageHeader, settingsCard, resultCard, label, colList, slider, btn, dropdown, emptyState, chartCard, toast, help, COLORS } from '../ui.js';
 import { mlKey } from '../../core/keys.js';
 import { mlDefaults, buildMlCfg, sortRows, hasMissing, CLS_METRICS, REG_METRICS, ML_PARAMS, paramDefaults, isDefaultParams } from './mlcfg.js';
+import { trustedSig, mlSpec, notesFor, noteBox, work, pretend } from '../live.js';
 import { names, curName, dataDropdown, noDataText, ioLists, inputsOf, unsavedGuard, saveModelDialog } from './common.js';
 
 export const ML_MODELS = {
@@ -55,7 +56,7 @@ function evalChart(hold, k) {
 export function render(el, ctx) {
   const list = names(ctx);
   const st = { name: curName(ctx, list), out: null, excl: [], hi: null, dtype: null, outlier: '포함', outlierPct: 0.01, ratio: 0.7, cv: 'stratifiedkfold', folds: 10, imbalance: '없음', models: [], sort: 'Accuracy', cvOn: 'true', params: {} };
-  let result = null, shown = null, view = 'table', saved = true, lastCfg = null;
+  let shown = null, view = 'table', saved = true, lastCfg = null, busy = false;
   const rc = resultCard('머신러닝 학습 결과');
   const c1 = h('div'), c2 = h('div'), c3 = h('div');
   const ds = () => ctx.store.dataset(st.name);
@@ -95,27 +96,35 @@ export function render(el, ctx) {
     c3.replaceChildren(...k3);
   }
   async function train() {
+    if (busy) return; busy = true;
+    try { await learn(); } finally { busy = false; }
+  }
+  async function learn() {
     const D = ds();
     const inputs = inputsOf(D, st);
-    const done = spinner('머신러닝 모델을 학습하고 있습니다...');
-    await wait(1800 + Math.random() * 1000);
-    done();
-    const f = { out: st.out, inputs, dtype: st.dtype, ratioPct: Math.round(st.ratio * 100), cv: st.cv, folds: st.folds, outlier: st.outlier, outlierPct: st.outlierPct, imbalance: st.imbalance };
-    const cfg = buildMlCfg(D, f);
-    const single = st.models.length === 1;
-    // 이웃 수를 바꾼 결과: 나머지 설정(데이터·입력 컬럼·비율·Fold·weights)이 문항 조건과 같을 때만 보여 준다
-    const kp = st.params.knn, kt = single && st.models[0] === 'knn' && ctx.knn && kp && ctx.knn[kp.n_neighbors];
-    const knnX = kt && kt.key === mlKey(cfg) && kp.weights === 'uniform' ? kt : null;
-    if (!knnX && single && !isDefaultParams(st.dtype, st.models[0], st.params[st.models[0]])) {
-      result = null; shown = null; rc.actions(); rc.body.replaceChildren(emptyState('학습 시작 버튼을 클릭하여 머신러닝 학습을 시작하세요'));
-      if (kt) return errorModal(`모의고사 환경에서 n_neighbors ${kp.n_neighbors}의 결과는 문항에 적힌 조건대로 설정했을 때만 제공합니다. 작업 데이터, 입력 컬럼, 학습 데이터 비율, Fold 수, weights를 확인한 뒤 다시 학습하세요.`, '알림');
-      return errorModal('모의고사 환경에서는 모델 Parameter를 기본값으로 둔 학습 결과만 제공합니다. 파라미터를 기본값으로 되돌린 뒤 다시 학습하세요.', '알림');
+    if (!inputs.length) return toast('Input 컬럼이 하나도 없습니다. 제외 컬럼에서 Input 컬럼으로 옮겨 주세요.');
+    const models = [...st.models], single = models.length === 1, dtype = st.dtype;
+    const f = { out: st.out, inputs, dtype, ratioPct: Math.round(st.ratio * 100), cv: st.cv, folds: st.folds, outlier: st.outlier, outlierPct: st.outlierPct, imbalance: st.imbalance };
+    const cfg = buildMlCfg(D, f), cvOn = single || st.cvOn === 'true';
+    const params = Object.fromEntries(models.map(id => [id, { ...paramDefaults(dtype, id), ...(single ? st.params[id] : null) }]));
+    // 미리 계산한 결과: 데이터·설정이 모두 같을 때만. 이웃 수를 바꾼 결과(knn.json)도 나머지 설정이 같을 때만 쓴다
+    const sig = trustedSig(ctx, D, [...inputs, st.out]), key = sig === null ? null : mlKey({ ...cfg, sig });
+    const kp = params.knn, kt = single && kp && ctx.knn && ctx.knn[kp.n_neighbors];
+    let r = null, notes = [];
+    if (key && cvOn && !hasMissing(D, [...inputs, st.out])) {
+      if (kt && kt.key === key && kp.weights === 'uniform') r = kt;
+      else if (!single || isDefaultParams(dtype, models[0], params[models[0]])) r = ctx.ml[key] || null;
+      if (r && !models.every(id => r.rows.some(x => x.index === id))) r = null;
     }
-    const r = inputs.length && (single || st.cvOn === 'true') && !hasMissing(D, [...inputs, st.out]) && (knnX || ctx.ml[mlKey(cfg)]);
-    if (!r) { result = null; shown = null; rc.actions(); rc.body.replaceChildren(emptyState('학습 시작 버튼을 클릭하여 머신러닝 학습을 시작하세요')); return errorModal(); }
-    result = r; saved = false; view = 'table';
-    shown = { rows: r.rows.filter(x => st.models.includes(x.index)), type: r.type, single, dtype: st.dtype,
-      params: single ? { ...paramDefaults(st.dtype, st.models[0]), ...st.params[st.models[0]] } : null };
+    const text = '머신러닝 모델을 학습하고 있습니다...', live = !r;
+    if (r) { if (!(await pretend(text, 1800 + Math.random() * 1000))) return; } else {
+      const spec = mlSpec(D, cfg, models, params, cvOn);
+      r = await work(text, { op: 'ml', spec });
+      if (!r) return;
+      notes = notesFor(spec);
+    }
+    saved = false; view = 'table';
+    shown = { rows: r.rows.filter(x => models.includes(x.index)), type: r.type, single, dtype, live, notes, ops: D.ops || [], params: single ? params[models[0]] : null };
     lastCfg = { ...cfg, dataset: st.name };
     toast('ML 모델 학습이 완료되었습니다', 'ok');
     drawResult();
@@ -127,15 +136,15 @@ export function render(el, ctx) {
     if (shown.single) {
       // 모델 1개: AIDU는 Fold별 성능 표(Mean/Std)를, [차트 보기]에서는 분류 평가 차트 탭을 보여준다
       const r0 = rows[0];
-      if (view === 'chart') { rc.body.replaceChildren(shown.type === 'classification' && r0.holdout ? evalTabs(r0.holdout, TRAIN_TABS) : comparisonChart('Model Comparison', rows, metrics)); return; }
+      if (view === 'chart') { rc.body.replaceChildren(noteBox(shown.notes), shown.type === 'classification' && r0.holdout ? evalTabs(r0.holdout, TRAIN_TABS) : comparisonChart('Model Comparison', rows, metrics)); return; }
       const line = (k, o) => h('tr', {}, h('td', {}, k), metrics.map(m => h('td', {}, o[m].toFixed(4))));
-      rc.body.replaceChildren(h('div', { class: 'grid-tbl' }, h('table', { class: 'atbl big res' },
+      rc.body.replaceChildren(noteBox(shown.notes), h('div', { class: 'grid-tbl' }, h('table', { class: 'atbl big res' },
         h('thead', {}, h('tr', {}, ['Fold', ...metrics].map(x => h('th', {}, x)))),
         h('tbody', {}, (r0.folds || []).map((f, i) => line(i.toFixed(4), f)), line('Mean', r0.metrics), r0.std ? line('Std', r0.std) : null))));
       return;
     }
-    if (view === 'chart') { rc.body.replaceChildren(comparisonChart('Model Comparison', rows, metrics)); return; }
-    rc.body.replaceChildren(h('div', { class: 'grid-tbl' }, h('table', { class: 'atbl big res' },
+    if (view === 'chart') { rc.body.replaceChildren(noteBox(shown.notes), comparisonChart('Model Comparison', rows, metrics)); return; }
+    rc.body.replaceChildren(noteBox(shown.notes), h('div', { class: 'grid-tbl' }, h('table', { class: 'atbl big res' },
       h('thead', {}, h('tr', {}, ['Index', 'Model', ...metrics, 'TT (Sec)'].map(x => h('th', {}, x)))),
       h('tbody', {}, rows.map(r => h('tr', {}, h('td', {}, r.index), h('td', {}, r.model), metrics.map(m => h('td', {}, r.metrics[m].toFixed(4))), h('td', {}, r.tt.toFixed(2))))))));
   }
@@ -145,7 +154,7 @@ export function render(el, ctx) {
     saveModelDialog(ctx, `${base}_ml_${n}`, name => {
       // 저장되는 모델은 하나: 결과 표 맨 위(현재 정렬 기준 1위) 모델
       const top = shown.single ? shown.rows[0] : sortRows(shown.rows, st.sort)[0];
-      ctx.store.saveModel({ kind: 'ml', name, type: shown.type, dtype: shown.dtype, cfg: lastCfg, rows: [top], sort: st.sort,
+      ctx.store.saveModel({ kind: 'ml', name, type: shown.type, dtype: shown.dtype, cfg: lastCfg, ops: shown.ops, live: shown.live, rows: [top], sort: st.sort,
         params: shown.single ? shown.params : paramDefaults(shown.dtype, top.index) });
       saved = true; toast('모델이 저장되었습니다', 'ok');
     });

@@ -1,4 +1,4 @@
-import { h, pageHeader, settingsCard, resultCard, label, colList, allToggle, slider, btn, dropdown, emptyState, chartCard, errorModal, spinner, wait, sliceDs, COLORS } from '../ui.js';
+import { h, pageHeader, settingsCard, resultCard, label, colList, allToggle, slider, btn, dropdown, emptyState, chartCard, toast, spinner, wait, sliceDs, COLORS } from '../ui.js';
 import { corrMatrix, isNull, histogram } from '../../core/stats.js';
 import { names, curName, dataDropdown, noDataText } from './common.js';
 
@@ -36,7 +36,7 @@ export function render(el, ctx) {
     if (st.type === 'scatter') {
       const allOn = (st.sc || []).length > 0; // 데이터를 가져오기 전(st.sc 없음)에도 화면이 깨지지 않게
       k1.push(label('컬럼 선택', D ? allToggle(allOn, () => { st.sc = allOn ? [] : nums.slice(0, 5).map(i => i.name); drawSet(); }) : null),
-        colList({ items: nums, mode: 'multi', selected: st.sc || [], onChange: v => { if (v.length > 5) return errorModal('최대 5개까지 선택할 수 있습니다.', '알림'); st.sc = v; drawSet(); }, height: 300, footRight: '최대 5' }));
+        colList({ items: nums, mode: 'multi', selected: st.sc || [], onChange: v => { if (v.length > 5) { toast('최대 5개까지 선택할 수 있습니다.'); return drawSet(); } st.sc = v; drawSet(); }, height: 300, footRight: '최대 5' }));
     } else if (st.type === 'heatmap') {
       const allOn = (st.hm || []).length === nums.length;
       k1.push(label('컬럼 선택', D ? allToggle(allOn, () => { st.hm = allOn ? [] : nums.map(i => i.name); drawSet(); }) : null),
@@ -57,21 +57,47 @@ export function render(el, ctx) {
     k2.push(h('div', { class: 'go' }, btn('분석하기', run, { disabled: !D })));
     c2.replaceChildren(...k2);
   }
-  function groups(D, col) {
+  // 값의 종류가 아주 많은 컬럼(번호 등)은 막대·상자가 수천 개가 되어 멈추므로 앞에 나온 max종류만 그린다
+  function topOnly(D, col, max, name) {
+    const s = new Set(); for (const v of D.data[col]) { s.add(v); if (s.size > max) break; }
+    if (s.size <= max) return D;
+    const keep = new Set([...s].slice(0, max)), ix = []; D.data[col].forEach((v, i) => { if (keep.has(v)) ix.push(i); });
+    const data = {}; for (const c of D.columns) data[c.name] = ix.map(i => D.data[c.name][i]);
+    toast(`${name}의 값 종류가 많아 앞의 ${max}종류만 그렸습니다.`);
+    return { ...D, data, rows: ix.length };
+  }
+  function groups(D, col, max) {
     if (!col) return [[null, Array.from({ length: D.rows }, (_, i) => i)]];
     const m = new Map();
     D.data[col].forEach((v, i) => { const k = isNull(v) ? 'NaN' : String(v); if (!m.has(k)) m.set(k, []); m.get(k).push(i); });
+    if (m.size > max) {
+      const all = [...m.entries()], rest = all.slice(max - 1).flatMap(e => e[1]);
+      toast(`Hue 컬럼의 값 종류가 많아 앞의 ${max - 1}종류만 색으로 구분하고 나머지는 '기타'로 묶었습니다.`);
+      return [...all.slice(0, max - 1), ['기타', rest]];
+    }
     return [...m.entries()]; // 실제 AIDU처럼 데이터에 처음 나온 순서(정렬하지 않음)
   }
   const pick = (arr, idx) => idx.map(i => arr[i]);
   async function run() {
     const D0 = ds(); if (!D0) return;
-    if (st.type === 'wordcloud') return errorModal('워드클라우드를 그릴 수 있는 텍스트 컬럼이 없습니다.', '알림');
-    if (st.type === 'scatter' && st.sc.length < 1) return errorModal('컬럼을 1개 이상 선택하세요.', '알림');
-    if (st.type === 'heatmap' && st.hm.length < 2) return errorModal('컬럼을 2개 이상 선택하세요.', '알림');
+    if (st.type === 'wordcloud') return toast('모의고사 환경에서는 워드클라우드를 지원하지 않습니다. (AICE BASIC 시험 범위 외)');
+    if (st.type === 'scatter' && !(st.sc || []).length) return toast('컬럼을 1개 이상 선택하세요.');
+    if (st.type === 'heatmap' && (st.hm || []).length < 2) return toast('컬럼을 2개 이상 선택하세요.');
+    if (!D0.rows) return toast('데이터에 남은 행이 없습니다. 데이터 가공에서 되돌리거나 원본 데이터를 선택하세요.');
+    if ((st.type === 'box' && !st.y) || (st.type === 'dist' && !st.d)) return toast('그릴 수 있는 컬럼이 없습니다. 작업 데이터를 확인해 주세요.');
     const done = spinner('시각화 중입니다...'); await wait(450); done();
-    const D = sliceDs(D0, Math.max(1, Math.min(st.range, D0.rows)));
-    const G = groups(D, st.type === 'heatmap' ? null : st.hue);
+    let D = sliceDs(D0, Math.max(1, Math.min(st.range, D0.rows)));
+    if (st.type === 'scatter') { // 점이 너무 많으면 브라우저가 멈추므로 고르게 골라 그린다
+      const n2 = st.sc.length ** 2, max = Math.floor(9000 / n2);
+      if (D.rows > max) {
+        const ix = Array.from({ length: max }, (_, i) => Math.floor((i * D.rows) / max)), data = {};
+        for (const c of D.columns) data[c.name] = ix.map(i => D.data[c.name][i]);
+        D = { ...D, data, rows: max }; toast(`점이 많아 ${max.toLocaleString('en-US')}개 행만 고르게 골라 그렸습니다.`);
+      }
+    }
+    if (st.type === 'box' && st.x) D = topOnly(D, st.x, 60, 'X 컬럼');
+    if (st.type === 'dist' && D.columns.find(c => c.name === st.d).dtype === 'object') D = topOnly(D, st.d, 300, '이 컬럼');
+    const G = groups(D, st.type === 'heatmap' ? null : st.hue, st.type === 'scatter' ? Math.max(12, Math.floor(300 / st.sc.length ** 2)) : 40);
     let cc;
     if (st.type === 'scatter') {
       // 실제 AIDU: 선택 컬럼끼리의 산점도 행렬(대각선은 자기 자신 → 직선)
@@ -92,7 +118,8 @@ export function render(el, ctx) {
       }));
       cc.draw(traces, layout);
     } else if (st.type === 'heatmap') {
-      const cols = st.hm, m = corrMatrix(D.data, cols);
+      const cols = st.hm.length > 60 ? st.hm.slice(0, 60) : st.hm; if (st.hm.length > 60) toast('컬럼이 많아 앞의 60개만 그렸습니다.');
+      const m = corrMatrix(D.data, cols);
       const z = cols.map(a => cols.map(b => m[a][b]));
       cc = chartCard('히트맵', { height: Math.max(460, cols.length * 44 + 140) });
       cc.plotEl.style.minWidth = (cols.length * 40 + 170) + 'px';
@@ -119,7 +146,7 @@ export function render(el, ctx) {
       const col = D.columns.find(c => c.name === st.d);
       cc = chartCard('분포차트', { height: 480 });
       const hb = isNum(col) ? histogram(D.data[st.d]) : null;
-      const xbins = hb && { start: hb.start, end: hb.start + hb.width * hb.counts.length, size: hb.width };
+      const xbins = hb && { start: hb.start, end: hb.start + hb.width * Math.max(1, hb.counts.length), size: hb.width };
       cc.draw(G.map(([k, idx], gi) => {
         const v = pick(D.data[st.d], idx).filter(x => !isNull(x));
         return isNum(col) ? { type: 'histogram', name: k ?? '', showlegend: !!st.hue, x: v, autobinx: false, xbins, hovertemplate: '구간: %{x}<br>count: %{y}<extra>' + (k ?? '') + '</extra>', marker: { color: COLORS[gi % COLORS.length] } }

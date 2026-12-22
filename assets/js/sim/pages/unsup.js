@@ -1,4 +1,4 @@
-import { h, pageHeader, settingsCard, resultCard, label, colList, allToggle, slider, btn, dropdown, emptyState, modal } from '../ui.js';
+import { h, pageHeader, settingsCard, resultCard, label, colList, allToggle, slider, btn, dropdown, emptyState, toast } from '../ui.js';
 import { names, curName, dataDropdown, noDataText } from './common.js';
 
 export function render(el, ctx) {
@@ -19,7 +19,7 @@ export function render(el, ctx) {
     c2.replaceChildren(label('알고리즘'), dropdown(st.kind === '차원축소' ? ['PCA', 'TSNE'] : ['KMeans', 'DBSCAN'], st.algo, v => { st.algo = v; }),
       label('범주 선택'), colList({ items: cats, mode: 'single', toggle: true, selected: st.cat, onChange: v => { st.cat = v; drawSet(); }, height: 170, footRight: '최대 1' }),
       h('div', { class: 'hr' }), label('행 범위'), D ? slider({ min: 1, max: D.rows, value: Math.min(st.range, D.rows), onChange: v => { st.range = v; } }) : null,
-      h('div', { class: 'go' }, btn('분석하기', () => modal('알림', h('p', {}, '모의고사 환경에서는 비지도학습 분석을 지원하지 않습니다. (AICE BASIC 시험 범위 외)'), [['확인', null, 'primary']]), { disabled: !D })));
+      h('div', { class: 'go' }, btn('분석하기', () => toast('모의고사 환경에서는 비지도학습 분석을 지원하지 않습니다. (AICE BASIC 시험 범위 외)'), { disabled: !D })));
   }
   rc.chip(st.name ? `대상 데이터: ${st.name}` : '');
   rc.body.append(emptyState(list.length ? '분석하기 버튼을 클릭하여 비지도학습 분석을 시작하세요' : noDataText()));

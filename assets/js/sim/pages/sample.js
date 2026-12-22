@@ -1,4 +1,4 @@
-import { h, pageHeader, settingsCard, resultCard, label, colList, allToggle, slider, btn, emptyState, pager, spinner, wait, cell, colItems } from '../ui.js';
+import { h, pageHeader, settingsCard, resultCard, label, colList, allToggle, slider, btn, emptyState, pager, spinner, wait, cell, colItems, toast } from '../ui.js';
 import { names, curName, dataDropdown, noDataText } from './common.js';
 
 export function render(el, ctx) {
@@ -21,9 +21,10 @@ export function render(el, ctx) {
       h('div', { class: 'go' }, btn('분석하기', run, { disabled: !D })));
   }
   async function run() {
-    const D = ds(); if (!D || !st.cols.length) return;
+    const D = ds(); if (!D) return;
+    if (!st.cols.length) return toast('컬럼을 1개 이상 선택하세요.');
     const done = spinner('조회 중입니다...'); await wait(350); done();
-    const n = Math.max(1, Math.min(st.range, D.rows));
+    const n = Math.min(Math.max(1, st.range), D.rows);
     const cols = D.columns.filter(c => st.cols.includes(c.name));
     let page = 1;
     const draw = () => {

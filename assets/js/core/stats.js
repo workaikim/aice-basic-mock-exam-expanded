@@ -96,7 +96,7 @@ export function iqrBounds(values, mult = 1.5) {
 export function niceWidth(range, target = 40) {
   if (!(range > 0)) return 1;
   const raw = range / target, k = Math.floor(Math.log10(raw)), base = raw / Math.pow(10, k);
-  const step = [1, 2, 2.5, 5, 10].find(s => s >= base);
+  const step = [1, 2, 2.5, 5, 10].find(s => s >= base) ?? 10;
   return step * Math.pow(10, k);
 }
 

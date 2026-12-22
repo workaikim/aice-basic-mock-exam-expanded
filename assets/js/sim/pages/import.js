@@ -37,7 +37,7 @@ export function render(el, ctx) {
   async function doImport() {
     const name = st.picked; if (!name) return;
     const done = spinner('데이터를 가져오는 중입니다...'); await wait(700); done();
-    if (st.sep !== ',') { modal('오류', h('p', {}, '데이터를 읽는 중 오류가 발생했습니다. 인코딩과 구분자를 확인해 주세요.'), [['확인', null, 'primary']]); return; }
+    if (st.sep !== ',') { modal('알림', h('p', {}, '선택한 구분자로는 컬럼을 나눌 수 없습니다. 구분자를 바꾼 뒤 [데이터 가져오기]를 다시 눌러 주세요.'), [['확인', null, 'primary']]); return; }
     ctx.store.importFile(name); ctx.state.dataset = name; st.picked = null;
     toast(`${name} 데이터를 가져왔습니다.`, 'ok');
     drawLeft(); drawRight();
@@ -47,7 +47,7 @@ export function render(el, ctx) {
     right.replaceChildren(
       h('div', { class: 'card-t' }, h('span', {}, '데이터셋 목록'), h('span', { class: 'sepd' }, chip(`대상 작업공간: ${ctx.ws}.ezx`))),
       list.length ? h('div', { class: 'ds-grid' }, list.map(n => {
-        const ds = ctx.store.dataset(n);
+        const ds = ctx.store.dataset(n) || ctx.store.raw;
         const bytes = n === ctx.meta.file ? ctx.store.rawBytes : Math.round(ctx.store.rawBytes * (ds.columns.length / ctx.store.raw.columns.length));
         return h('div', { class: 'ds-card' + (ctx.state.dataset === n ? ' on' : ''), onclick: () => { ctx.state.dataset = n; drawRight(); } },
           h('div', { class: 'ds-ic' }, icon('fileCheck')),

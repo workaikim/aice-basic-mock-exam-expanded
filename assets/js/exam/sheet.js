@@ -18,7 +18,7 @@ export function areaOf(q) {
   for (const [a, re] of AREAS) if (re.test(t)) return a;
   return '기타';
 }
-export const choiceText = (q, v) => (v ? `${MARK[v - 1]} ${q.choices[v - 1]}` : '');
+export const choiceText = (q, v) => (q.choices[v - 1] !== undefined ? `${MARK[v - 1]} ${q.choices[v - 1]}` : '');
 export const answerText = q => (q.type === 'choice' ? choiceText(q, Number(q.answer)) : String(q.answer));
 
 // root: 패널 본문 요소. st: { meta, questions, answers, flags, onAnswer(id, v), onFlag(id, on), review: null | per[] }

@@ -26,17 +26,24 @@ export function applyOps(raw, ops) {
   return { ...ds, ops: done };
 }
 
-export function createStore(round, meta, rawText, ns = `aicebasicx.r${round}`) {
+export function createStore(round, meta, rawText, ns = `aicebasicx.r${round}`, onFail = () => {}) {
   const KEY = `${ns}.sim`;
   const raw = toDataset(meta.file, rawText);
   const rawBytes = new Blob([rawText]).size;
   const fresh = () => ({ files: [{ name: meta.file, ops: [] }], imported: [], importedAt: {}, models: [] });
   let st;
   try { st = JSON.parse(localStorage.getItem(KEY)); } catch { st = null; }
+  // 저장된 기록이 일부 망가져 있어도 화면이 열리게, 쓸 수 있는 것만 남긴다
   if (!st || !Array.isArray(st.files)) st = fresh();
-  if (!st.importedAt) st.importedAt = {};
+  st.files = st.files.filter(f => f && typeof f.name === 'string' && f.name !== meta.file).map(f => ({ name: f.name, ops: Array.isArray(f.ops) ? f.ops.filter(o => o && o.type && o.col !== undefined) : [] }));
+  st.files.unshift({ name: meta.file, ops: [] }); // 원본은 언제나 가공 없는 상태로 있다
+  if (!Array.isArray(st.imported)) st.imported = [];
+  st.models = Array.isArray(st.models) ? st.models.filter(m => m && m.name && m.cfg && Array.isArray(m.cfg.inputs) && (m.kind === 'dl' ? m.result : Array.isArray(m.rows) && m.rows[0])) : [];
+  if (!st.importedAt || typeof st.importedAt !== 'object') st.importedAt = {};
   const cache = new Map();
-  const save = () => localStorage.setItem(KEY, JSON.stringify(st));
+  // 저장 공간이 없거나 막혀 있어도 이번 화면에서는 계속 쓸 수 있게 한다
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { if (!warned) { warned = true; onFail(); } } };
+  let warned = false;
   const listeners = new Set();
   const emit = () => listeners.forEach(f => f());
 
@@ -81,6 +88,6 @@ export function createStore(round, meta, rawText, ns = `aicebasicx.r${round}`) {
     deleteModel(name) { st.models = st.models.filter(m => m.name !== name); save(); emit(); },
     clear() { st = fresh(); cache.clear(); save(); emit(); },
     on(f) { listeners.add(f); return () => listeners.delete(f); },
-    reset() { localStorage.removeItem(KEY); },
+    reset() { try { localStorage.removeItem(KEY); } catch { /* 저장소 차단 */ } },
   };
 }

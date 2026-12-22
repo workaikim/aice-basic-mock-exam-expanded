@@ -1,10 +1,9 @@
-import { h, icon, pageHeader, settingsCard, label, subLabel, colList, slider, btn, dropdown, emptyState, tcard, chartCard, chip, toast, errorModal, modal, confirmModal, pager, rawv, help, colItems } from '../ui.js';
+import { h, icon, pageHeader, settingsCard, label, subLabel, colList, slider, btn, dropdown, emptyState, tcard, chartCard, chip, toast, confirmModal, pager, rawv, help, colItems } from '../ui.js';
 import { applyOp, produced } from '../../core/ops.js';
 import { isNull } from '../../core/stats.js';
 import { names, curName, dataDropdown, noDataText } from './common.js';
 import { statCards } from './basicinfo.js';
 
-const UNSUPPORTED = '모의고사 환경에서는 지원하지 않는 가공 방법입니다. (AICE BASIC 시험 범위 외)';
 const freshForm = () => ({ imp: 'most_frequent', fill: '', scale: 'Min-Max Scaler', trans: 'quantile_transformer', tstrat: 'uniform', nq: 10, nstrat: 'Log', kstrat: 'quantile', nbins: 5, filt: 'missing_filter', mult: 1.5, plo: '0.01', phi: '0.99', enc: 'ordinal_encoder', regex: '(.*)' });
 
 export function render(el, ctx) {
@@ -32,9 +31,17 @@ export function render(el, ctx) {
       colList({ items: D ? colItems(D) : [], mode: 'single', selected: P.col, height: 380, footRight: '최소 1 / 최대 1',
         onChange: v => { P.col = v; f = freshForm(); preview = null; draw(); },
         extra: it => h('button', { type: 'button', class: 'del-b', onclick: e => { e.stopPropagation(); dropCol(it.name); } }, '삭제') }),
-      h('div', { class: 'go wide' }, btn('가공데이터 저장', saveData, { disabled: !D, cls: 'wide' })));
+      h('div', { class: 'go wide' }, btn('가공데이터 저장', saveData, { disabled: !D, cls: 'wide' })),
+      // 잘못 가공했을 때 되돌리는 버튼 (되돌릴 것이 있을 때만 보인다)
+      D && (P.ops.length || P.base !== ctx.meta.file) ? h('div', { class: 'two-b', style: { marginTop: '8px' } },
+        btn('마지막 가공 취소', undo, { kind: 'line', size: 'sm', disabled: !P.ops.length }), btn('원본에서 다시 시작', restart, { kind: 'line', size: 'sm' })) : null);
   }
   const viewBtn = kind => h('div', { class: 'go' }, btn('보기', () => doPreview(kind), { size: 'sm' }));
+  function undo() { const o = P.ops.pop(); if (!o) return; preview = null; toast(`${o.col} 컬럼에 마지막으로 한 가공을 취소했습니다.`, 'ok'); draw(); }
+  async function restart() {
+    if (!(await confirmModal('원본에서 다시 시작', ['저장하지 않은 가공 내역을 버리고 원본 데이터에서 다시 시작합니다.', '이미 저장한 가공 데이터와 모델은 그대로 남습니다.'], '다시 시작'))) return;
+    ctx.store.importFile(ctx.meta.file); P.base = ctx.meta.file; P.ops = []; P.col = null; ctx.state.dataset = P.base; preview = null; f = freshForm(); draw();
+  }
   function drawC2() {
     const D = P.base ? work() : null;
     const c = D && P.col ? D.columns.find(x => x.name === P.col) : null;
@@ -53,7 +60,7 @@ export function render(el, ctx) {
       if (f.trans === 'kbins_discretizer') k.push(subLabel('strategy'), dropdown(['quantile', 'uniform', 'kmeans'], f.kstrat, v => { f.kstrat = v; }), subLabel('n_bins'), slider({ min: 5, max: 1000, value: f.nbins, onChange: v => { f.nbins = v; } }));
       k.push(viewBtn('trans'), h('div', { class: 'hr' }));
       k.push(label('데이터 필터링', help('결측값 또는 이상치가 있는 행을 제거합니다.')), dropdown(['missing_filter', 'iqr_filter', 'percentile_filter'], f.filt, v => { f.filt = v; drawC2(); }));
-      if (f.filt === 'iqr_filter') k.push(subLabel('multiplier'), h('input', { class: 'txt', type: 'number', step: 0.1, value: f.mult, oninput: e => { f.mult = Number(e.target.value); } }));
+      if (f.filt === 'iqr_filter') k.push(subLabel('multiplier'), h('input', { class: 'txt', type: 'number', step: 0.1, value: f.mult, oninput: e => { f.mult = e.target.value; } }));
       if (f.filt === 'percentile_filter') k.push(subLabel('lower_limit'), dropdown(['0.01', '0.05'], f.plo, v => { f.plo = v; }), subLabel('upper_limit'), dropdown(['0.99', '0.95'], f.phi, v => { f.phi = v; }));
       k.push(viewBtn('filter'));
     } else {
@@ -78,32 +85,38 @@ export function render(el, ctx) {
     if (kind === 'impute') {
       if (f.imp === 'constant') {
         const D = work(), num = D.columns.find(c => c.name === col).dtype !== 'object';
-        if (String(f.fill).trim() === '' || (num && !Number.isFinite(Number(f.fill)))) { errorModal('fill_value 값을 확인해 주세요.', '알림'); return null; }
-        return { type: 'impute', col, strategy: 'constant', fill: num ? Number(f.fill) : String(f.fill) };
+        const t = String(f.fill).trim(), text = num && t !== '' && !Number.isFinite(Number(t));
+        if (t === '') toast(`fill_value가 비어 있어 기본값(${num ? '0' : 'missing'})으로 채웁니다.`);
+        if (text) toast('수치형 컬럼을 글자로 채우면 새 컬럼은 문자형(object)이 됩니다.');
+        return { type: 'impute', col, strategy: 'constant', fill: t === '' ? (num ? 0 : 'missing') : num && !text ? Number(t) : String(f.fill) };
       }
       return { type: 'impute', col, strategy: f.imp };
     }
     if (kind === 'scale') return { type: 'scale', col, method: f.scale === 'Min-Max Scaler' ? 'minmax' : 'standard' };
     if (kind === 'trans') {
-      if (f.trans === 'quantile_transformer') return f.tstrat === 'uniform' ? { type: 'quantile', col, n_quantiles: f.nq } : 'x';
-      if (f.trans === 'numeric_transformer') return f.nstrat === 'Square Root' ? { type: 'numeric', col, strategy: 'sqrt' } : 'x';
-      return f.kstrat === 'kmeans' ? 'x' : { type: 'kbins', col, strategy: f.kstrat, n_bins: Number(f.nbins) };
+      if (f.trans === 'quantile_transformer') return f.tstrat === 'uniform' ? { type: 'quantile', col, n_quantiles: f.nq } : { type: 'quantile', col, strategy: 'normal', n_quantiles: f.nq };
+      if (f.trans === 'numeric_transformer') return f.nstrat === 'Square Root' ? { type: 'numeric', col, strategy: 'sqrt' } : { type: 'numeric', col, strategy: 'log' };
+      return { type: 'kbins', col, strategy: f.kstrat, n_bins: Number(f.nbins) };
     }
     if (kind === 'encode') return { type: 'encode', col, method: f.enc === 'ordinal_encoder' ? 'ordinal' : 'onehot' };
     if (kind === 'filter') {
       if (f.filt === 'missing_filter' || work().columns.find(c => c.name === col).dtype === 'object') return { type: 'filter', col, method: 'missing' };
       if (f.filt === 'iqr_filter') {
-        if (!(f.mult > 0)) { errorModal('multiplier 값을 확인해 주세요.', '알림'); return null; }
-        return Math.abs(f.mult - 1.5) < 1e-9 ? { type: 'filter', col, method: 'iqr' } : { type: 'filter', col, method: 'iqr', mult: f.mult };
+        const t = String(f.mult).trim(), mult = t === '' || !Number.isFinite(Number(t)) ? 1.5 : Number(t);
+        if (t === '') toast('multiplier가 비어 있어 기본값(1.5)을 씁니다.');
+        return Math.abs(mult - 1.5) < 1e-9 ? { type: 'filter', col, method: 'iqr' } : { type: 'filter', col, method: 'iqr', mult };
       }
       return { type: 'filter', col, method: 'percentile', lower: Number(f.plo), upper: Number(f.phi) };
     }
-    return 'x';
+    try { new RegExp(f.regex); } catch { toast('정규식(patterns)을 읽을 수 없습니다. 괄호 짝 등을 확인해 주세요.'); return null; }
+    return { type: 'regex', col, pattern: String(f.regex) };
   }
+  // 문자 값이 수천 종류면 막대도 수천 개가 되어 느려지므로 앞의 200종류만 그린다
+  const capCats = v => { const x = v.filter(q => !isNull(q)); if (typeof x[0] !== 'string') return x; const k = new Set(new Set(x).size > 200 ? [...new Set(x)].slice(0, 200) : x); return x.filter(q => k.has(q)); };
   function histPair(title, a, b) {
     const cc = chartCard(title, { height: 230 });
-    cc.draw([{ type: 'histogram', x: a.filter(v => !isNull(v)), marker: { color: '#0b63f6' }, xaxis: 'x', yaxis: 'y', showlegend: false },
-      { type: 'histogram', x: b.filter(v => !isNull(v)), marker: { color: '#8d14f5' }, xaxis: 'x2', yaxis: 'y2', showlegend: false }],
+    cc.draw([{ type: 'histogram', x: capCats(a), marker: { color: '#0b63f6' }, xaxis: 'x', yaxis: 'y', showlegend: false },
+      { type: 'histogram', x: capCats(b), marker: { color: '#8d14f5' }, xaxis: 'x2', yaxis: 'y2', showlegend: false }],
     { grid: { rows: 1, columns: 2, pattern: 'independent' }, bargap: 0, margin: { l: 40, r: 10, t: 15, b: 30 }, xaxis: { domain: [0, 0.46] }, xaxis2: { domain: [0.54, 1] },
       annotations: [{ text: '→', x: 0.5, y: 0.5, xref: 'paper', yref: 'paper', showarrow: false, font: { size: 14, color: '#999' } }] });
     return cc.el;
@@ -129,12 +142,11 @@ export function render(el, ctx) {
   function doPreview(kind) {
     const op = opFrom(kind);
     if (!op) return;
-    if (op === 'x') return errorModal(UNSUPPORTED, '알림');
     const D = work();
     let out;
     try { out = applyOp(D, op); } catch (e) {
-      if (e.categories) return errorModal(`${op.col} 컬럼은 고유한 값이 ${e.categories.toLocaleString('en-US')}개라 onehot_encoder로 변환할 수 없습니다. 컬럼이나 가공 방법을 확인해 주세요.`, '알림');
-      return errorModal('가공 중 오류가 발생했습니다. 설정을 확인한 후 다시 시도해 주세요.');
+      if (e.categories) return toast(`${op.col} 컬럼은 고유한 값이 ${e.categories.toLocaleString('en-US')}개라 onehot_encoder로 변환할 수 없습니다. 컬럼이나 가공 방법을 확인해 주세요.`);
+      console.warn(e); return toast('이 컬럼에는 적용할 수 없는 가공입니다. 다른 컬럼이나 방법을 골라 주세요.');
     }
     const col = op.col, before = D.data[col];
     const outCols = produced(op);
@@ -147,7 +159,7 @@ export function render(el, ctx) {
     } else if (op.type === 'scale') {
       node = histPair('Scale 조정', before, out.data[outCols[0]]);
       msg = `${col} 컬럼 스케일링 처리가 완료되었습니다.\n적용 시 ${outCols[0]} 컬럼이 추가됩니다.`;
-    } else if (op.type === 'quantile' || op.type === 'numeric' || op.type === 'kbins') {
+    } else if (op.type === 'quantile' || op.type === 'numeric' || op.type === 'kbins' || (op.type === 'regex')) {
       node = histPair('데이터 변환', before, out.data[outCols[0]]);
       msg = `${col} 컬럼 변환 처리가 완료되었습니다.\n적용 시 ${outCols[0]} 컬럼이 추가됩니다.`;
     } else if (op.type === 'encode') {
@@ -158,6 +170,7 @@ export function render(el, ctx) {
     } else {
       node = tcard('데이터 필터링', ['항목', { t: '값', align: 'r' }], [['가공 전 행 수', D.rows.toLocaleString('en-US')], ['가공 후 행 수', out.rows.toLocaleString('en-US')], ['제거된 행 수', (D.rows - out.rows).toLocaleString('en-US')]], { cls: 'w-q' });
       msg = `${col} 컬럼 필터링 처리가 완료되었습니다.\n적용 시 ${D.rows - out.rows}개 행이 제거됩니다.`;
+      if (!out.rows && D.rows) toast('적용하면 남는 행이 없습니다. 적용한 뒤에도 [마지막 가공 취소]로 되돌릴 수 있습니다.');
     }
     preview = { op, node };
     toast(msg);
@@ -180,7 +193,7 @@ export function render(el, ctx) {
     draw();
   }
   function saveData() {
-    if (!P.ops.length) return modal('알림', h('p', {}, '저장할 가공 내역이 없습니다. 가공 방법을 [보기]로 확인한 뒤 [적용]하고 저장하세요.'), [['확인', null, 'primary']]);
+    if (!P.ops.length) return toast('저장할 가공 내역이 없습니다. 가공 방법을 [보기]로 확인한 뒤 [적용]하고 저장하세요.');
     const name = ctx.store.saveProcessed(P.base, work().ops);
     toast(`${name} 파일이 저장되었습니다.`, 'ok');
     P.base = name; P.ops = []; ctx.state.dataset = name; preview = null;

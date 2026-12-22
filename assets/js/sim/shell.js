@@ -107,9 +107,31 @@ export function mountShell(root, ctx) {
     content.replaceChildren();
     content.scrollTop = 0;
     rail.blur();
-    const r = pages[id].render(content, ctx);
-    if (typeof r === 'function') cleanup = r;
+    try {
+      const r = pages[id].render(content, ctx);
+      if (typeof r === 'function') cleanup = r;
+    } catch (e) { console.warn(e); rescue(id); }
   }
+  // 안전망: 화면을 그리다 예상하지 못한 오류가 나도 빈 화면 대신 돌아갈 길을 보여 준다. 답안·시간·저장한 데이터는 건드리지 않는다.
+  function rescue(id) {
+    ctx.state.leaveGuard = null;
+    const again = keep => { const keepName = ctx.state.dataset; ctx.state = { page: id, dataset: keep ? keepName : ctx.meta.file }; if (!keep) ctx.store.importFile(ctx.meta.file); go(id, true); };
+    content.replaceChildren(h('div', { class: 'pg' }, h('section', { class: 'card', style: { padding: '26px' } },
+      h('div', { class: 'empty-st' }, h('p', {}, '이 화면을 그리지 못했습니다. 입력한 답안과 남은 시간은 그대로 있습니다.'),
+        h('div', { style: { display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '14px', flexWrap: 'wrap' } },
+          h('button', { type: 'button', class: 'abtn primary', onclick: () => again(true) }, '이 화면 다시 열기'),
+          h('button', { type: 'button', class: 'abtn line', onclick: () => again(false) }, '원본 데이터로 계속하기'))))));
+  }
+  // 버튼을 누른 뒤에 난 오류: 남아 있는 기다림 창을 치우고, 화면이 비었으면 복구 화면을, 아니면 짧은 안내를 보여 준다
+  let lastErr = 0;
+  const onErr = e => {
+    const err = e.reason || e.error; if (!err || !/assets\/js\//.test(String(err.stack || ''))) return; // 확장 프로그램·차트 크기 알림 등은 무시
+    document.querySelectorAll('.a-modal-back.light').forEach(x => x.remove());
+    if (!content.innerText.trim()) return rescue(ctx.state.page);
+    if (Date.now() - lastErr > 3000) toast('방금 한 조작을 처리하지 못했습니다. 화면이 이상하면 위쪽 [새로고침]을 눌러 주세요. 답안과 시간은 그대로 있습니다.');
+    lastErr = Date.now();
+  };
+  window.addEventListener('error', onErr); window.addEventListener('unhandledrejection', onErr);
   ctx.go = go;
   ctx.slot = slot;
   go('home');

@@ -5,7 +5,12 @@ AIDU 화면을 브라우저로 옮긴 60분 실전 연습 환경입니다(연습
 이 저장소는 [workaikim/aice-basic-mock-exam](https://github.com/workaikim/aice-basic-mock-exam)의 확장판입니다. 원본의 회차 3–12는 그대로 두고 회차 13–15(실전형 C)를 더했습니다. 풀이 기록과 입장 표시는 원본과 섞이지 않도록 브라우저 저장소에서 `aicebasicx` 접두어를 씁니다.
 
 - 실행: `python -m http.server` 후 http://localhost:8000
-- 테스트: `node --test tests/js/core.test.js tests/js/grade.test.js`, `python -X utf8 -I -m pytest tests/py`
+- 테스트: `node --test tests/js/core.test.js tests/js/grade.test.js tests/js/learn.test.js`, `python -X utf8 -I -m pytest tests/py`
+- 배포: JS·CSS를 고쳤으면 `exam.html`의 `?v=` 값을 모두 새 값으로 바꿉니다. 파일을 새로 만들었으면 같은 곳의 import map에도 추가합니다(`learn.test.js`가 빠진 파일을 찾아 줍니다).
+
+## 틀린 풀이도 끝까지 진행되는 방식
+
+문항 설정과 같은 학습은 미리 계산한 값(`ml.json`, `dl.json`, `knn.json`)을 그대로 보여 줍니다. 그 밖의 설정은 브라우저 안의 학습 엔진(`assets/js/core/learn.js`, 워커에서 실행)이 실제로 학습해 다른 결과를 냅니다. 저장한 모델은 설정과 가공 내역만 보관하고, 시뮬레이션·예측할 때 같은 모델을 다시 학습합니다. 느린 PC를 위해 줄인 계산은 `learn.js` 맨 위에 적어 두었습니다.
 
 ## 회차 구성
 

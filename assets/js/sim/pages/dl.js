@@ -1,6 +1,7 @@
-import { h, pageHeader, settingsCard, resultCard, label, slider, btn, dropdown, emptyState, chartCard, toast, errorModal, spinner, wait } from '../ui.js';
+import { h, pageHeader, settingsCard, resultCard, label, slider, btn, dropdown, emptyState, chartCard, toast } from '../ui.js';
 import { dlKey } from '../../core/keys.js';
 import { relevantSig } from '../../core/ops.js';
+import { trustedSig, dlSpec, notesFor, noteBox, work, pretend } from '../live.js';
 import { hasMissing } from './mlcfg.js';
 import { names, curName, dataDropdown, noDataText, ioLists, inputsOf, unsavedGuard, saveModelDialog } from './common.js';
 
@@ -18,7 +19,13 @@ export function dlLog(result, out, rows, batch) {
   const tbl = (head, rowsArr) => h('div', { class: 'lg-tw' }, h('table', { class: 'lg-t' }, h('thead', {}, h('tr', {}, head.map(x => h('th', {}, x)))), h('tbody', {}, rowsArr.map(r => h('tr', {}, r.map(x => h('td', {}, x)))))));
   const kids = [];
   let best = Infinity, bestE = 1, lastImp = 0;
+  const HEAD = 60, skip = n > HEAD * 2 + 20; // Epoch가 아주 많으면 앞뒤 60개씩만 그린다(화면이 멈추지 않게)
   for (let e = 0; e < n; e++) {
+    if (skip && e >= HEAD && e < n - HEAD) {
+      const q = C.loss.validation[e]; if (q < best) { best = q; bestE = e + 1; lastImp = e; }
+      if (e === HEAD) kids.push(h('p', { class: 'lg-p' }, `... Epoch ${HEAD + 1} ~ ${n - HEAD} 로그 생략 ...`));
+      continue;
+    }
     kids.push(h('p', { class: 'lg-p' }, `Epoch ${e + 1}`, h('br'), bar('Training', trainN, e, 0), h('br'), bar('Evaluation train', trainN, e, 1), h('br'),
       bar('Evaluation validation', valN, e, 2), h('br'), bar('Evaluation test', testN, e, 3), h('br'), `Took ${(0.07 + ((e * 37) % 30) / 1000).toFixed(4)}s`));
     kids.push(tbl([out, ...mets], ['train', 'validation', 'test'].map(p => [p, ...mets.map(m => g6(C[m][p][e]))])));
@@ -27,7 +34,8 @@ export function dlLog(result, out, rows, batch) {
     if (v < best) { best = v; bestE = e + 1; lastImp = e; kids.push(h('p', { class: 'lg-p' }, 'Validation loss on combined improved')); }
     else kids.push(h('p', { class: 'lg-p' }, `Last improvement of combined validation loss happened ${e - lastImp} epoch${e - lastImp > 1 ? 's' : ''} ago`));
   }
-  if (n < (result.epochsSet || n)) kids.push(h('p', { class: 'lg-p' }, 'EARLY STOPPING due to lack of validation improvement.'));
+  if (result.capped) kids.push(h('p', { class: 'lg-p' }, 'Training stopped: time budget reached.'));
+  else if (n < (result.epochsSet || n)) kids.push(h('p', { class: 'lg-p' }, 'EARLY STOPPING due to lack of validation improvement.'));
   kids.push(h('p', { class: 'lg-p' }, `Best validation model epoch: ${bestE}`, h('br'), `Best validation model loss on validation set combined: ${C.loss.validation[bestE - 1]}`, h('br'),
     `Best validation model loss on test set combined: ${C.loss.test[bestE - 1]}`));
   kids.push(h('div', { class: 'lg-hr' }), h('span', { class: 'lg-pill' }, 'evaluation'), h('pre', { class: 'lg-pre' }, result.text));
@@ -37,7 +45,7 @@ export function dlLog(result, out, rows, batch) {
 export function render(el, ctx) {
   const list = names(ctx);
   const st = { name: curName(ctx, list), out: null, excl: [], hi: null, col: {}, oc: null, epochs: 10, batch: 128, earlyStop: 5, optimizer: 'adam', lr: 0.001, folds: 1 };
-  let result = null, view = 'log', tab = 0, saved = true, lastCfg = null, rowsN = 0;
+  let result = null, view = 'log', tab = 0, saved = true, lastCfg = null, rowsN = 0, busy = false;
   const rc = resultCard('딥러닝 학습 결과');
   const c1 = h('div'), c2 = h('div'), c3 = h('div', { class: 'dl-par' });
   const ds = () => ctx.store.dataset(st.name);
@@ -82,31 +90,37 @@ export function render(el, ctx) {
     h('div', { class: 'go' }, btn('학습 시작', train, { disabled: !(D && st.out && inputsOf(D, st).length) })));
   }
   async function train() {
-    const D = ds();
-    const inputs = inputsOf(D, st);
-    const done = spinner('딥러닝 모델을 학습하고 있습니다...');
-    await wait(2500 + Math.random() * 1200);
-    done();
-    const encoders = {};
-    let ok = st.folds === 1;
+    if (busy) return; busy = true;
+    try { await learn(); } finally { busy = false; }
+  }
+  async function learn() {
+    const D = ds(), inputs = inputsOf(D, st), encoders = {}, extra = {};
+    if (st.folds !== 1) extra.folds = st.folds;
     for (const n of inputs) {
       const c = colCfg(n), d = defCol(n);
-      if (c.type !== d.type || c.emb !== 50 || c.drop !== 0) ok = false;
+      if (c.type !== d.type || (c.type === 'Category' && (c.emb !== 50 || c.drop !== 0))) (extra.cols ||= {})[n] = { type: c.type, emb: c.emb, drop: c.type === 'Category' ? c.drop : 0 };
       encoders[n] = c.enc;
     }
     const cfg = { sig: relevantSig(D.ops || [], [...inputs, st.out]), out: st.out, outType: st.oc.type, inputs,
       outCfg: { activation: st.oc.activation, fcLayers: st.oc.fcLayers, fcSize: st.oc.fcSize, dropout: st.oc.dropout },
       encoders, epochs: st.epochs, batch: st.batch, earlyStop: st.earlyStop, optimizer: st.optimizer, lr: st.lr };
-    const r = ok && !hasMissing(D, [...inputs, st.out]) && ctx.dl[dlKey(cfg)];
-    if (!r) { result = null; rc.actions(); rc.body.replaceChildren(emptyState('학습 시작 버튼을 클릭하여 딥러닝 학습을 시작하세요')); return errorModal(); }
-    result = { ...r, epochsSet: st.epochs }; saved = false; view = 'log'; tab = 0; rowsN = D.rows;
-    lastCfg = { ...cfg, dataset: st.name, batch: st.batch };
+    const sig = trustedSig(ctx, D, [...inputs, st.out]);
+    let r = (sig !== null && !Object.keys(extra).length && !hasMissing(D, [...inputs, st.out]) && ctx.dl[dlKey({ ...cfg, sig })]) || null, notes = [];
+    const text = '딥러닝 모델을 학습하고 있습니다...', live = !r;
+    if (r) { if (!(await pretend(text, 2500 + Math.random() * 1200))) return; } else {
+      const spec = dlSpec(ctx, D, cfg, extra);
+      r = await work(text, { op: 'dl', spec });
+      if (!r) return;
+      notes = notesFor(spec, r.capped);
+    }
+    result = { ...r, epochsSet: cfg.epochs, notes, live, extra, ops: D.ops || [] }; saved = false; view = 'log'; tab = 0; rowsN = D.rows;
+    lastCfg = { ...cfg, dataset: st.name };
     toast('DL 모델 학습이 완료되었습니다', 'ok');
     drawResult();
   }
   function drawResult() {
     rc.actions(btn(view === 'log' ? '차트 보기' : '결과 보기', () => { view = view === 'log' ? 'chart' : 'log'; drawResult(); }, { size: 'sm' }), btn('모델 저장', saveModel, { size: 'sm' }));
-    if (view === 'log') { rc.body.replaceChildren(dlLog(result, lastCfg.out, rowsN, lastCfg.batch)); return; }
+    if (view === 'log') { rc.body.replaceChildren(noteBox(result.notes), dlLog(result, lastCfg.out, rowsN, lastCfg.batch)); return; }
     const C = result.curves;
     const titles = [`${cap(lastCfg.out)} Learning Curve`, 'Combined Learning Curve'];
     const mets = tab === 0 ? Object.keys(C) : ['loss'];
@@ -121,13 +135,13 @@ export function render(el, ctx) {
       for (const p of ['train', 'validation', 'test']) traces.push({ type: 'scatter', mode: 'lines+markers', name: p, legendgroup: p, showlegend: i === 0, x: C[m][p].map((_, j) => j + 1), y: C[m][p], xaxis: 'x' + ax, yaxis: 'y' + ax, line: { color: LINE[p] }, marker: { size: 5, color: LINE[p] } });
     });
     cc.draw(traces, layout);
-    rc.body.replaceChildren(h('div', { class: 'tabs' }, titles.map((t, i) => h('button', { type: 'button', class: 'tab' + (i === tab ? ' on' : ''), onclick: () => { tab = i; drawResult(); } }, t))), cc.el);
+    rc.body.replaceChildren(noteBox(result.notes), h('div', { class: 'tabs' }, titles.map((t, i) => h('button', { type: 'button', class: 'tab' + (i === tab ? ' on' : ''), onclick: () => { tab = i; drawResult(); } }, t))), cc.el);
   }
   function saveModel() {
     const base = lastCfg.dataset.replace(/\.csv$/i, '');
     const n = ctx.store.models().filter(m => m.name.startsWith(`${base}_dl_`)).length + 1;
     saveModelDialog(ctx, `${base}_dl_${n}`, name => {
-      ctx.store.saveModel({ kind: 'dl', name, type: result.type, cfg: lastCfg, result: { metrics: result.metrics, text: result.text, importance: result.importance, sims: result.sims || [] } });
+      ctx.store.saveModel({ kind: 'dl', name, type: result.type, cfg: lastCfg, ops: result.ops, live: result.live, extra: result.extra, epochsRun: result.epochs_run, result: { metrics: result.metrics, text: result.text, importance: result.importance, sims: result.sims || [] } });
       saved = true; toast('모델이 저장되었습니다', 'ok');
     });
   }

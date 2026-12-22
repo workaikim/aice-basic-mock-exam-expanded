@@ -5,9 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>AICE BASIC 실전 모의고사</title>
+<!-- 배포할 때마다 이 파일의 v= 값을 한꺼번에 바꾼다. 예전에 저장된 JS·CSS와 새 파일이 섞여 화면이 비는 일을 막는다(워커도 이 값을 이어받는다) -->
+<script type="importmap">
+{ "imports": {
+  "./assets/js/core/csv.js": "./assets/js/core/csv.js?v=20261222a",
+  "./assets/js/core/grade.js": "./assets/js/core/grade.js?v=20261222a",
+  "./assets/js/core/keys.js": "./assets/js/core/keys.js?v=20261222a",
+  "./assets/js/core/learn-worker.js": "./assets/js/core/learn-worker.js?v=20261222a",
+  "./assets/js/core/learn.js": "./assets/js/core/learn.js?v=20261222a",
+  "./assets/js/core/ops.js": "./assets/js/core/ops.js?v=20261222a",
+  "./assets/js/core/stats.js": "./assets/js/core/stats.js?v=20261222a",
+  "./assets/js/exam/app.js": "./assets/js/exam/app.js?v=20261222a",
+  "./assets/js/exam/sheet.js": "./assets/js/exam/sheet.js?v=20261222a",
+  "./assets/js/sim/i18n.js": "./assets/js/sim/i18n.js?v=20261222a",
+  "./assets/js/sim/keepscroll.js": "./assets/js/sim/keepscroll.js?v=20261222a",
+  "./assets/js/sim/live.js": "./assets/js/sim/live.js?v=20261222a",
+  "./assets/js/sim/pages/basicinfo.js": "./assets/js/sim/pages/basicinfo.js?v=20261222a",
+  "./assets/js/sim/pages/common.js": "./assets/js/sim/pages/common.js?v=20261222a",
+  "./assets/js/sim/pages/dl.js": "./assets/js/sim/pages/dl.js?v=20261222a",
+  "./assets/js/sim/pages/home.js": "./assets/js/sim/pages/home.js?v=20261222a",
+  "./assets/js/sim/pages/import.js": "./assets/js/sim/pages/import.js?v=20261222a",
+  "./assets/js/sim/pages/ml.js": "./assets/js/sim/pages/ml.js?v=20261222a",
+  "./assets/js/sim/pages/mlcfg.js": "./assets/js/sim/pages/mlcfg.js?v=20261222a",
+  "./assets/js/sim/pages/process.js": "./assets/js/sim/pages/process.js?v=20261222a",
+  "./assets/js/sim/pages/sample.js": "./assets/js/sim/pages/sample.js?v=20261222a",
+  "./assets/js/sim/pages/settings.js": "./assets/js/sim/pages/settings.js?v=20261222a",
+  "./assets/js/sim/pages/unsup.js": "./assets/js/sim/pages/unsup.js?v=20261222a",
+  "./assets/js/sim/pages/use.js": "./assets/js/sim/pages/use.js?v=20261222a",
+  "./assets/js/sim/pages/viz.js": "./assets/js/sim/pages/viz.js?v=20261222a",
+  "./assets/js/sim/prefs.js": "./assets/js/sim/prefs.js?v=20261222a",
+  "./assets/js/sim/shell.js": "./assets/js/sim/shell.js?v=20261222a",
+  "./assets/js/sim/store.js": "./assets/js/sim/store.js?v=20261222a",
+  "./assets/js/sim/ui.js": "./assets/js/sim/ui.js?v=20261222a"
+} }
+</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/exam.css">
-<link rel="stylesheet" href="assets/css/aidu.css">
+<link rel="stylesheet" href="assets/css/exam.css?v=20261222a">
+<link rel="stylesheet" href="assets/css/aidu.css?v=20261222a">
 <script src="https://cdn.plot.ly/plotly-cartesian-2.35.2.min.js" integrity="sha384-gKF7EaMDoWW1zLWkouldmVWF5jqEKrAswAciW73iNzqlomabVVPO60XkJvL5q/Ie" crossorigin="anonymous" defer></script>
 </head>
 <body>
@@ -26,6 +60,13 @@
 </aside>
 <div id="qd-dim" class="qd-dim"></div>
 <div id="result" class="result"></div>
-<script type="module" src="assets/js/exam/app.js"></script>
+<script type="module">
+import('./assets/js/exam/app.js').catch(e => {
+  console.error(e);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'abtn primary'; b.textContent = '다시 불러오기'; b.onclick = () => location.reload();
+  const d = document.createElement('div'); d.style.cssText = 'padding:40px;text-align:center'; d.append('화면을 불러오지 못했습니다. 입력한 답안과 남은 시간은 그대로 있습니다.', document.createElement('br'), document.createElement('br'), b);
+  document.getElementById('aidu-root').replaceChildren(d);
+});
+</script>
 </body>
 </html>

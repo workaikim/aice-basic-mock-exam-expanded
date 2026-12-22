@@ -1,4 +1,4 @@
-import { h, icon, pageHeader, settingsCard, resultCard, label, colList, allToggle, slider, btn, emptyState, tcard, chartCard, sectionChip, spinner, wait, nf, nfSum, f2, pct, roundHU, sliceDs, colItems } from '../ui.js';
+import { h, icon, pageHeader, settingsCard, resultCard, label, colList, allToggle, slider, btn, emptyState, tcard, chartCard, sectionChip, spinner, wait, nf, nfSum, f2, pct, roundHU, sliceDs, colItems, toast } from '../ui.js';
 import { colStats, isNull } from '../../core/stats.js';
 import { names, curName, dataDropdown, noDataText } from './common.js';
 
@@ -21,17 +21,18 @@ export function overview(ds, cols) {
 }
 
 // 컬럼 1개에 대한 카드 묶음(기술통계·분위수·최빈값·히스토그램/바차트) — 데이터 가공 화면과 공용
+const p2 = v => (v === null || v === undefined ? 'NaN' : roundHU(v, 2).toFixed(2)); // 행이 0개면 비율을 낼 수 없다
 export function statCards(name, dtype, values, { chart = true } = {}) {
   const s = colStats(values, dtype);
   const isNum = dtype !== 'object';
   const cards = [];
   if (isNum) {
-    const L = [['size', nf(s.size)], ['distinct', nf(s.distinct)], ['distinct(%)', roundHU(s.distinct_pct, 2).toFixed(2)], ['missing', nf(s.missing)], ['missing(%)', roundHU(s.missing_pct, 2).toFixed(2)], ['zeros', nf(s.zeros)], ['zeros(%)', roundHU(s.zeros_pct, 2).toFixed(2)]];
+    const L = [['size', nf(s.size)], ['distinct', nf(s.distinct)], ['distinct(%)', p2(s.distinct_pct)], ['missing', nf(s.missing)], ['missing(%)', p2(s.missing_pct)], ['zeros', nf(s.zeros)], ['zeros(%)', p2(s.zeros_pct)]];
     const Rr = [['mean', f2(s.mean)], ['median', f2(s.median)], ['sum', nfSum(s.sum)], ['sd', f2(s.sd)], ['skewness', f2(s.skewness)], ['minimum', f2(s.minimum)], ['maximum', f2(s.maximum)]];
     cards.push(tcard('기술통계', ['항목', { t: '값', align: 'r' }, '항목', { t: '값', align: 'r' }], L.map((l, i) => [l[0], l[1], Rr[i][0], Rr[i][1]]), { cls: 'w-stat' }));
     cards.push(tcard('분위수', ['항목', { t: '값', align: 'r' }], [['min', s.min], ['5th_per', s.p5], ['q1', s.q1], ['median', s.median], ['q3', s.q3], ['95th_per', s.p95], ['max', s.max]].map(([k, v]) => [k, f2(v)]), { cls: 'w-q' }));
   } else {
-    cards.push(tcard('기술통계', ['항목', { t: '값', align: 'r' }], [['size', nf(s.size)], ['distinct', nf(s.distinct)], ['distinct(%)', roundHU(s.distinct_pct, 2).toFixed(2)], ['missing', nf(s.missing)], ['missing(%)', roundHU(s.missing_pct, 2).toFixed(2)]], { cls: 'w-q' }));
+    cards.push(tcard('기술통계', ['항목', { t: '값', align: 'r' }], [['size', nf(s.size)], ['distinct', nf(s.distinct)], ['distinct(%)', p2(s.distinct_pct)], ['missing', nf(s.missing)], ['missing(%)', p2(s.missing_pct)]], { cls: 'w-q' }));
   }
   const top = tcard('', ['값', { t: '빈도', align: 'r' }, { t: '비율', align: 'r' }], s.top5.map(([v, n, p]) => [String(v), nf(n), pct(p)]), { cls: 'w-top' });
   top.prepend(h('div', { class: 'tc-t' }, '최빈값 (상위 5개)', icon('search', 'tc-ic')));
@@ -71,14 +72,17 @@ export function render(el, ctx) {
   async function run() {
     const D = ds(); if (!D) return;
     const cols = D.columns.filter(c => st.cols.includes(c.name));
-    if (!cols.length) return;
+    if (!cols.length) return toast('컬럼을 1개 이상 선택하세요.');
     const done = spinner('분석 중입니다...'); await wait(500); done();
     const S = sliceDs(D, Math.max(1, Math.min(st.range, D.rows)));
-    const o = overview(S, cols);
+    const o = overview(S, cols), card = c => [sectionChip(c.name), statCards(c.name, c.dtype, S.data[c.name])];
     rc.body.replaceChildren(
       sectionChip('전체'),
       h('div', { class: 'stat-row' }, tcard('데이터 정보', ['항목', { t: '값', align: 'r' }], o.info, { cls: 'w-info' }), tcard('유형', ['타입', { t: '개수', align: 'r' }], o.types.map(([k, v]) => [k, nf(v)]), { cls: 'w-type' })),
-      ...cols.flatMap(c => [sectionChip(c.name), statCards(c.name, c.dtype, S.data[c.name])]));
+      ...cols.slice(0, 6).flatMap(card));
+    // 컬럼이 많으면 몇 개씩 나눠 그려 화면이 멈추지 않게 한다
+    const box = rc.body, mark = box.firstElementChild;
+    for (let i = 6; i < cols.length; i += 6) { await wait(30); if (box.firstElementChild !== mark || !box.isConnected) return; box.append(...cols.slice(i, i + 6).flatMap(card)); }
   }
   rc.chip(st.name ? `대상 데이터: ${st.name}` : '');
   rc.body.append(emptyState(list.length ? '분석하기 버튼을 클릭하여 데이터를 분석하세요' : noDataText()));

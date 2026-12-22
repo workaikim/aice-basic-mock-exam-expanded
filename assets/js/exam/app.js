@@ -1,7 +1,7 @@
 // 시험 화면: 입장 확인 → 데이터 로드 → AIDU 시뮬레이터 + 오른쪽 문제 패널 + 60분 타이머 → 제출·채점 → 결과표 / 해설 모드
 import { createStore } from '../sim/store.js';
 import { mountShell } from '../sim/shell.js';
-import { h, modal } from '../sim/ui.js';
+import { h, modal, toast } from '../sim/ui.js';
 import { score, gradeAnswer, timeLeft, fmtClock, DURATION_MS } from '../core/grade.js';
 import { mountSheet, areaOf, blank, choiceText, answerText, escapeHtml } from './sheet.js';
 
@@ -21,8 +21,20 @@ const STUDY = params.get('mode') === 'study';
 // 해설 모드는 실전 기록(답안·시간·AIDU 작업)과 따로 저장한다
 const NS = STUDY ? `aicebasicx.s${round}` : `aicebasicx.r${round}`;
 const K = k => `${NS}.${k}`;
-const get = k => { try { return JSON.parse(localStorage.getItem(K(k))); } catch { return null; } };
-const put = (k, v) => localStorage.setItem(K(k), JSON.stringify(v));
+// 저장 공간이 없거나 막혀 있으면 이 탭의 임시 저장소(sessionStorage)에 두고 계속 진행한다
+const read = (s, k) => { try { return JSON.parse(s().getItem(K(k))); } catch { return null; } };
+const get = k => read(() => sessionStorage, k) ?? read(() => localStorage, k);
+const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+let putWarned = false;
+function warnStore() {
+  if (putWarned) return; putWarned = true;
+  toast('이 브라우저에 저장할 공간이 부족합니다. 시험은 계속할 수 있지만, 이 탭을 닫지 마세요.');
+}
+function put(k, v) {
+  const s = JSON.stringify(v);
+  try { localStorage.setItem(K(k), s); } catch { try { sessionStorage.setItem(K(k), s); } catch { /* 둘 다 막힘 */ } warnStore(); return; }
+  try { sessionStorage.removeItem(K(k)); } catch { /* 저장소 차단 */ }
+}
 
 async function load(path, json = true) {
   const r = await fetch(`rounds/round${round}/${path}`, { cache: 'no-cache' });
@@ -95,25 +107,27 @@ function setupSwipe(qd, dim, onDragEnd) {
     el.addEventListener('touchcancel', end);
   }
 }
+let train = null; // 문항의 학습 설정(train.json): 직접 학습할 때 같은 방식의 모델을 쓰는 데 필요하다
 function mountAidu(meta, csv, ml, dl, startedAt) {
   const d = new Date(startedAt), p2 = n => String(n).padStart(2, '0');
   const ws = `New_Workspace_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
-  const store = createStore(round, meta, csv, NS);
-  const ctx = { store, meta, ml, dl, knn: ml.knn, round, ws, startedAt, state: {} };
+  const store = createStore(round, meta, csv, NS, warnStore);
+  const ctx = { store, meta, ml, dl, train, knn: ml.knn, round, ws, startedAt, state: {} };
   mountShell($('aidu-root'), ctx);
   return ctx;
 }
 
 async function main() {
   const [meta, qs, csv, ml, dl] = await Promise.all([load('meta.json'), load('questions.json'), load('data.csv', false), load('ml.json'), load('dl.json')]);
+  train = await load('train.json').catch(() => null);
   ml.knn = meta.knn ? await load('knn.json') : null; // 이웃 수를 바꿔 보는 문항이 있는 회차만
   const label = meta.label || `${round}회`;
   document.title = `AICE BASIC ${STUDY ? '해설 모드' : '모의고사'} · ${label}`;
   const questions = qs.questions;
-  let answers = get('answers') || {};
-  let flags = get('flags') || {};
+  let answers = obj(get('answers'));
+  let flags = obj(get('flags'));
   let startedAt = get('startedAt');
-  if (!startedAt) { startedAt = Date.now(); put('startedAt', startedAt); }
+  if (!Number.isFinite(startedAt) || startedAt <= 0) { startedAt = Date.now(); put('startedAt', startedAt); }
   $('round-t').textContent = `${label} · ${meta.title}`;
 
   if (STUDY) return studyMode(meta, questions, csv, ml, dl, startedAt);
@@ -169,7 +183,7 @@ function studyMode(meta, questions, csv, ml, dl, startedAt) {
   setupDrawer();
   qdSetOpen(true);
   const ctx = mountAidu(meta, csv, ml, dl, startedAt);
-  const answers = get('answers') || {};
+  const answers = obj(get('answers'));
   const study = { show: get('showExp') ?? true, grade: gradeAnswer };
   const cnt = $('qd-cnt');
   const okN = () => questions.filter(q => gradeAnswer(q, answers[q.id])).length;
@@ -224,7 +238,7 @@ function showResult(meta, questions, answers) {
   questions.forEach((q, i) => { const a = areaOf(q); (areas[a] ||= { got: 0, max: 0, n: 0, ok: 0 }); areas[a].max += q.points; areas[a].n++; if (r.per[i].ok) { areas[a].got += q.points; areas[a].ok++; } });
   const review = i => `exam.html?r=${round}&view=review&q=${i + 1}`;
   const retry = () => modal('다시 풀기', h('p', {}, '답안과 AIDU 작업 내용(가공 데이터·저장 모델)이 모두 지워지고 60분이 새로 시작됩니다.'), [['취소'], ['다시 풀기', () => {
-    Object.keys(localStorage).filter(k => k.startsWith(`aicebasicx.r${round}.`)).forEach(k => localStorage.removeItem(k));
+    for (const s of [localStorage, sessionStorage]) Object.keys(s).filter(k => k.startsWith(`aicebasicx.r${round}.`)).forEach(k => s.removeItem(k));
     location.replace(`exam.html?r=${round}`);
   }, 'primary']]);
   $('result').replaceChildren(
@@ -254,5 +268,7 @@ function showResult(meta, questions, answers) {
 }
 
 main().catch(e => {
-  $('aidu-root').textContent = '데이터를 불러오지 못했습니다. 새로고침해 주세요. (' + e.message + ')';
+  console.error(e);
+  $('aidu-root').replaceChildren(h('div', { class: 'empty-st' }, h('p', {}, `화면을 불러오지 못했습니다. 입력한 답안과 남은 시간은 그대로 있습니다. (${e.message})`),
+    h('button', { type: 'button', class: 'abtn primary', onclick: () => location.reload() }, '다시 불러오기')));
 });

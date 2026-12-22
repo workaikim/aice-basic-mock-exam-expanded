@@ -1,9 +1,9 @@
-import { h, pageHeader, settingsCard, resultCard, label, colList, btn, dropdown, emptyState, tcard, toast, errorModal, modal, confirmModal, spinner, wait, pager, cell, chartCard } from '../ui.js';
+import { h, pageHeader, settingsCard, resultCard, label, colList, btn, dropdown, emptyState, tcard, toast, confirmModal, spinner, wait, pager, cell, chartCard } from '../ui.js';
 import { predictLinear, CLS_METRICS, REG_METRICS, trainingParams } from './mlcfg.js';
-import { mean, nonNull, isNull } from '../../core/stats.js';
+import { nonNull, isNull } from '../../core/stats.js';
 import { names, curName, dataDropdown } from './common.js';
 import { comparisonChart, evalTabs, USE_TABS } from './ml.js';
-import { dlLog } from './dl.js';
+import { mlSpec, dlSpec, predictJob, work } from '../live.js';
 
 export function render(el, ctx) {
   const list = names(ctx);
@@ -16,13 +16,19 @@ export function render(el, ctx) {
   if (models().length) st.model = models()[models().length - 1].name;
   const empty = () => rc.body.replaceChildren(emptyState('분석 버튼을 클릭하여 모델 활용 결과를 확인하세요'));
 
+  // 모델을 학습할 때 쓴 데이터: 나중에 같은 이름으로 다시 저장했거나 지웠어도, 함께 저장해 둔 가공 내역으로 그대로 되살린다
+  const built = new Map();
+  const dataOf = m => {
+    if (!m.ops) return ctx.store.dataset(m.cfg.dataset) || ctx.store.raw;
+    const k = JSON.stringify(m.ops); if (!built.has(k)) built.set(k, ctx.store.build(m.ops, m.cfg.dataset)); return built.get(k);
+  };
   // AIDU 모델 정보의 Type 표기: 머신러닝 categorical, 딥러닝 category
   const catWord = m => (m.kind === 'dl' ? 'category' : 'categorical');
-  const featType = (m, n) => { const ds = ctx.store.dataset(m.cfg.dataset); const c = ds && ds.columns.find(x => x.name === n); return c && c.dtype === 'object' ? catWord(m) : 'numerical'; };
+  const featType = (m, n) => { const c = dataOf(m).columns.find(x => x.name === n); return c && c.dtype === 'object' ? catWord(m) : 'numerical'; };
   // 변수 영향도: {출력 변수: [[컬럼, 값], ...]} (예전 형식 [[컬럼, 값]]도 받는다)
   const impOf = m => { const v = m.result && m.result.importance; return !v ? {} : Array.isArray(v) ? { [m.cfg.out]: v } : v; };
   const training = m => (m.kind === 'dl'
-    ? [['epochs', m.cfg.epochs], ['batch_size', m.cfg.batch], ['early_stop', m.cfg.earlyStop], ['optimizer', m.cfg.optimizer], ['learning_rate', m.cfg.lr], ['n_fold', 1]]
+    ? [['epochs', m.cfg.epochs], ['batch_size', m.cfg.batch], ['early_stop', m.cfg.earlyStop], ['optimizer', m.cfg.optimizer], ['learning_rate', m.cfg.lr], ['n_fold', (m.extra && m.extra.folds) || 1]]
     : trainingParams(m.dtype || (m.type === 'classification' ? 'Categorical' : 'Numeric'), m.rows[0].index, m.params));
   function drawInfo() {
     const m = cur();
@@ -37,7 +43,7 @@ export function render(el, ctx) {
     const mb = (k, t) => h('button', { type: 'button', class: 'use-b' + (st.mode === k ? ' on' : ''), onclick: () => { st.mode = k; draw(); empty(); } }, t);
     c1.replaceChildren(label('작업 데이터 선택'), dataDropdown(ctx, st.name, v => { st.name = v; }),
       label('모델 선택'), dropdown(models().map(x => x.name), st.model, v => { st.model = v; st.sim = {}; draw(); drawInfo(); empty(); }, { placeholder: '저장된 모델이 없습니다', disabled: !models().length }),
-      h('div', { class: 'two-b' }, btn('삭제', delModel, { kind: 'danger', size: 'sm', disabled: !m }), btn('다운로드', () => modal('알림', h('p', {}, '모의고사 환경에서는 모델 다운로드를 지원하지 않습니다.'), [['확인', null, 'primary']]), { size: 'sm', disabled: !m })),
+      h('div', { class: 'two-b' }, btn('삭제', delModel, { kind: 'danger', size: 'sm', disabled: !m }), btn('다운로드', () => toast('모의고사 환경에서는 모델 다운로드를 지원하지 않습니다.'), { size: 'sm', disabled: !m })),
       h('div', { class: 'hr' }), label('활용 선택'), h('div', { class: 'use-bs' }, mb('result', '모델 학습 결과'), m && m.kind === 'dl' ? mb('imp', '변수 영향도 확인') : null, mb('sim', '시뮬레이션'), mb('pred', '예측하기')));
     if (st.mode === 'imp' && !(m && m.kind === 'dl')) st.mode = 'result';
     if (st.mode === 'result') c2.replaceChildren(label('모델 학습 결과'), h('div', { class: 'go' }, btn('분석하기', showResult, { disabled: !m })));
@@ -58,11 +64,15 @@ export function render(el, ctx) {
   }
   function simForm(m) {
     if (!m) return [label('시뮬레이션'), emptyState('저장된 모델이 없습니다')];
-    const ds = ctx.store.dataset(m.cfg.dataset);
+    const ds = dataOf(m);
     const fields = [...m.cfg.inputs].sort().map(n => {
       const c = ds.columns.find(x => x.name === n);
-      if (c.dtype === 'object') {
-        const cats = [...new Set(nonNull(ds.data[n]))].sort();
+      const cats = c && c.dtype === 'object' ? [...new Set(nonNull(ds.data[n]))].sort() : null;
+      if (!c || (cats && (cats.length > 200 || !cats.length))) { // 값의 종류가 아주 많으면 목록 대신 직접 입력
+        if (st.sim[n] === undefined) st.sim[n] = cats && cats.length ? cats[0] : '';
+        return [h('div', { class: 'sim-l' }, n), h('input', { class: 'txt', value: st.sim[n], oninput: e => { st.sim[n] = e.target.value; } })];
+      }
+      if (cats) {
         if (st.sim[n] === undefined) st.sim[n] = cats[0];
         return [h('div', { class: 'sim-l' }, n), dropdown(cats, st.sim[n], v => { st.sim[n] = v; })];
       }
@@ -97,15 +107,28 @@ export function render(el, ctx) {
   }
   const lrRow = m => m.kind === 'ml' && m.rows.find(r => r.index === 'lr');
   const same = (m, a, b, n) => (featType(m, n) === 'numerical' ? Math.abs(Number(a) - Number(b)) < 1e-9 : String(a) === String(b));
+  // 저장해 둔 설정으로 같은 모델을 다시 학습해 예측한다(가중치는 저장하지 않는다. 한 번 학습하면 이 화면에서는 바로 답한다)
+  const specOf = m => (m.kind === 'dl' ? dlSpec(ctx, dataOf(m), m.cfg, m.extra, m.live ? m.epochsRun : undefined)
+    : mlSpec(dataOf(m), m.cfg, [m.rows[0].index], { [m.rows[0].index]: m.params || {} }));
+  const anchorsOf = m => (m.kind === 'dl' && !m.live ? ((m.result && m.result.sims) || []).filter(q => m.cfg.inputs.every(n => n in q.inputs)) : []);
   async function simulate(m) {
-    const row = lrRow(m);
-    const done = spinner('시뮬레이션 중입니다...'); await wait(500); done();
+    const blank = m.cfg.inputs.filter(n => st.sim[n] === undefined || st.sim[n] === null || String(st.sim[n]).trim() === '');
+    const vals = Object.fromEntries(m.cfg.inputs.map(n => [n, blank.includes(n) ? null : featType(m, n) === 'numerical' ? Number(st.sim[n]) : st.sim[n]]));
+    const row = lrRow(m), exact = row && row.coef && !m.live && (row.classes || []).length <= 2 && !blank.length;
+    let hit = m.kind === 'dl' && !blank.length ? anchorsOf(m).find(q => m.cfg.inputs.every(n => same(m, vals[n], q.inputs[n], n))) : null;
+    if (hit || exact) {
+      const done = spinner('시뮬레이션 중입니다...'); await wait(500); done();
+      if (!hit) { const p = predictLinear(row, vals, m.type); hit = { pred: m.type === 'classification' ? p.label : p.value }; }
+    } else {
+      const r = await work('시뮬레이션 중입니다...', predictJob(specOf(m), [vals], m.kind === 'ml' ? m.rows[0].index : null, anchorsOf(m)));
+      if (!r) return;
+      hit = r[0];
+    }
+    if (blank.length) toast(`비어 있는 값 ${blank.length}개는 학습 데이터의 평균값(문자는 최빈값)으로 계산했습니다`);
+    const o = m.cfg.out, num = v => { const x = Number(v); return Math.abs(x) < 1e21 ? x.toFixed(4) : String(x); };
     if (m.kind === 'dl') {
-      for (const n of m.cfg.inputs) if (featType(m, n) === 'numerical' && (st.sim[n] === '' || !Number.isFinite(Number(st.sim[n])))) return errorModal('입력값을 확인해 주세요.', '알림');
-      const hit = (m.result.sims || []).find(s => m.cfg.inputs.every(n => n in s.inputs && same(m, st.sim[n], s.inputs[n], n)));
-      if (!hit) return errorModal('시뮬레이션 중 오류가 발생했습니다. (모의고사 환경에서 딥러닝 모델은 문제에 제시된 입력값 조합만 시뮬레이션할 수 있습니다. 입력값을 다시 확인하세요)');
-      const o = m.cfg.out, f6 = v => Number(v).toFixed(6);
-      let rows = [[`${o}_predictions`, m.type === 'classification' ? String(hit.pred) : Number(hit.pred).toFixed(4)]];
+      const f6 = v => Number(v).toFixed(6);
+      let rows = [[`${o}_predictions`, m.type === 'classification' ? String(hit.pred) : num(hit.pred)]];
       if (m.type === 'classification') {
         // AIDU(딥러닝): 예측값, 클래스별 확률 목록, 예측 클래스 확률, 클래스별 확률 (<UNK>는 이 모의 모델에 없는 클래스라 0)
         const P = hit.probs || { [String(hit.pred)]: hit.proba };
@@ -114,39 +137,36 @@ export function render(el, ctx) {
           [`${o}_probabilities_<UNK>`, f6(0)], ...cls.map(c => [`${o}_probabilities_${c}`, f6(P[c])])]);
       }
       rc.body.replaceChildren(tcard('시뮬레이션 결과', ['속성', { t: '값', align: 'r' }], rows));
-      toast('시뮬레이션이 완료되었습니다', 'ok');
-      return;
+    } else {
+      // AIDU(머신러닝): 속성 | 값 — 예측값 한 줄
+      rc.body.replaceChildren(tcard('시뮬레이션 결과', ['속성', { t: '값', align: 'r' }], [[o, m.type === 'classification' ? String(hit.pred) : num(hit.pred)]]));
     }
-    if (!row) return errorModal('시뮬레이션 중 오류가 발생했습니다. (모의고사 환경에서 머신러닝 모델은 Logistic/Linear Regression 모델만 시뮬레이션할 수 있습니다)');
-    const vals = {};
-    for (const n of m.cfg.inputs) {
-      const v = st.sim[n];
-      if (featType(m, n) === 'numerical' && (v === '' || !Number.isFinite(Number(v)))) return errorModal('입력값을 확인해 주세요.', '알림');
-      vals[n] = v;
-    }
-    const p = predictLinear(row, vals, m.type);
-    // AIDU(머신러닝): 속성 | 값 — 예측값 한 줄
-    rc.body.replaceChildren(tcard('시뮬레이션 결과', ['속성', { t: '값', align: 'r' }], [[m.cfg.out, m.type === 'classification' ? String(p.label) : p.value.toFixed(4)]]));
     toast('시뮬레이션이 완료되었습니다', 'ok');
   }
   async function predict() {
-    const m = cur(); const row = lrRow(m);
-    const ds = ctx.store.dataset(st.pred);
-    const done = spinner('예측 중입니다...'); await wait(700); done();
-    if (!row || m.cfg.inputs.some(n => !ds.columns.some(c => c.name === n))) return errorModal('예측 중 오류가 발생했습니다. 모델의 입력 컬럼과 예측 데이터의 컬럼을 확인해 주세요.');
-    const preds = [];
-    for (let i = 0; i < ds.rows; i++) {
-      const vals = {}; let bad = false;
-      for (const n of m.cfg.inputs) { const v = ds.data[n][i]; if (isNull(v)) bad = true; vals[n] = v; }
-      if (bad) { preds.push(null); continue; }
-      const p = predictLinear(row, vals, m.type);
-      preds.push(m.type === 'classification' ? p.label : Number(p.value.toFixed(4)));
+    const m = cur(), ds = ctx.store.dataset(st.pred); if (!m || !ds) return;
+    const row = lrRow(m), lack = m.cfg.inputs.filter(n => !ds.columns.some(c => c.name === n)), preds = [];
+    if (row && row.coef && !m.live && (row.classes || []).length <= 2 && !lack.length) {
+      const done = spinner('예측 중입니다...'); await wait(700); done();
+      for (let i = 0; i < ds.rows; i++) {
+        const vals = {}; let bad = false;
+        for (const n of m.cfg.inputs) { const v = ds.data[n][i]; if (isNull(v)) bad = true; vals[n] = v; }
+        if (bad) { preds.push(null); continue; }
+        const p = predictLinear(row, vals, m.type);
+        preds.push(m.type === 'classification' ? p.label : Number(p.value.toFixed(4)));
+      }
+    } else {
+      const recs = Array.from({ length: ds.rows }, (_, i) => Object.fromEntries(m.cfg.inputs.map(n => [n, ds.data[n] ? ds.data[n][i] : null])));
+      const r = await work('예측 중입니다...', predictJob(specOf(m), recs, m.kind === 'ml' ? m.rows[0].index : null, anchorsOf(m)));
+      if (!r) return;
+      for (const q of r) preds.push(m.type === 'classification' ? q.pred : Number(q.pred.toFixed(4)));
+      if (lack.length) toast(`예측 데이터에 없는 입력 컬럼 ${lack.length}개는 학습 데이터의 평균값(문자는 최빈값)으로 계산했습니다. 실제 AIDU에서는 오류가 날 수 있습니다.`);
     }
     const cols = [...m.cfg.inputs];
     let page = 1;
     const drawP = () => {
       const r = [];
-      for (let i = (page - 1) * 10; i < Math.min(ds.rows, page * 10); i++) r.push(h('tr', {}, st.index ? h('td', {}, i) : null, cols.map(c => h('td', {}, cell(ds.data[c][i], (ds.columns.find(x => x.name === c) || {}).dtype))), h('td', { class: 'pred' }, cell(preds[i]))));
+      for (let i = (page - 1) * 10; i < Math.min(ds.rows, page * 10); i++) r.push(h('tr', {}, st.index ? h('td', {}, i) : null, cols.map(c => h('td', {}, cell(ds.data[c] ? ds.data[c][i] : null, (ds.columns.find(x => x.name === c) || {}).dtype))), h('td', { class: 'pred' }, cell(preds[i]))));
       rc.body.replaceChildren(h('div', { class: 'grid-tbl' }, h('table', { class: 'atbl big' }, h('thead', {}, h('tr', {}, st.index ? h('th', {}, '') : null, cols.map(c => h('th', {}, c)), h('th', {}, `${m.cfg.out}_predict`))), h('tbody', {}, r))),
         pager(ds.rows, 10, page, p => { page = p; drawP(); }));
     };

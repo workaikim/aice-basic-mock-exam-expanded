@@ -334,7 +334,8 @@ export function plot(el, traces, layout = {}) {
   const L = { margin: { l: 50, r: 20, t: 20, b: 45 }, font: { family: 'Pretendard, "Malgun Gothic", sans-serif', size: 11, color: C.fg }, paper_bgcolor: C.bg, plot_bgcolor: C.bg, xaxis: {}, yaxis: {}, ...layout };
   L.legend = { bordercolor: C.legend, borderwidth: 1, ...(layout.legend || {}) }; // AIDU 범례는 얇은 회색 테두리 상자
   for (const k of Object.keys(L)) if (/^[xy]axis\d*$/.test(k)) L[k] = { ...ax, ...L[k] };
-  P.newPlot(el, traces, L, { responsive: true, displaylogo: false, displayModeBar: false });
+  const fail = e => { console.warn(e); el.textContent = '이 데이터로는 차트를 그릴 수 없습니다.'; };
+  try { const r = P.newPlot(el, traces, L, { responsive: true, displaylogo: false, displayModeBar: false }); if (r && r.catch) r.catch(fail); } catch (e) { fail(e); }
 }
 // 화면 모드(라이트/다크)에 따른 차트 색. 다크는 실제 AIDU 다크 모드 화면에서 잰 색(카드 #35414f, 밝은 글자, 옅은 격자)
 function plotColors() {
